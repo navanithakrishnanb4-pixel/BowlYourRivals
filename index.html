@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Bowl Your Rivals — IPL Multiplayer</title>
+
+<!-- ── FONTS & ICONS ─────────────────────────────────── -->
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800;900&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+<!-- ── Tailwind ───────────────────────────────────────── -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={
+  darkMode:'class',
+  theme:{
+    extend:{
+      colors:{
+        neon:'#00FF41','neon-d':'#00cc34',
+        surf:'#10141a','surf-l':'#181c22','surf-m':'#1c2026',
+        'surf-h':'#262a31','surf-t':'#31353c',
+        ons:'#dfe2eb','ons-d':'#b9ccb2',gold:'#e9c400'
+      }
+    }
+  }
+}
+</script>
+
+<!-- ── STYLES ─────────────────────────────────────────── -->
+<style>
+/* Reset */
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%;overflow-x:hidden}
+
+/* ── Design Tokens ───────────────────────────────────── */
+:root{
+  --neon:#00FF41;--neon-d:#00cc34;
+  --surf:#10141a;--surf-l:#181c22;--surf-m:#1c2026;
+  --surf-h:#262a31;--surf-t:#31353c;
+  --ons:#dfe2eb;--ons-d:#b9ccb2;
+  --gold:#e9c400;
+}
+
+body{
+  font-family:'Be Vietnam Pro',sans-serif;
+  background:var(--surf);
+  color:var(--ons);
+  min-height:100vh;
+}
+
+/* ── Typography ──────────────────────────────────────── */
+.lex{font-family:'Lexend',sans-serif}
+.tag{font-family:'Lexend',sans-serif;font-size:10px;letter-spacing:.12em;font-weight:700;text-transform:uppercase}
+.nt{text-shadow:0 0 12px rgba(0,255,65,.7)}
+.neon{color:var(--neon)}
+.gold{color:var(--gold)}
+
+/* ── Glass surfaces ──────────────────────────────────── */
+.glass{
+  background:rgba(24,28,34,.75);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  border:1px solid rgba(255,255,255,.08);
+}
+.glass2{
+  background:rgba(28,32,38,.92);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,.1);
+}
+
+/* ── Glow helpers ────────────────────────────────────── */
+.ng{box-shadow:0 0 20px rgba(0,255,65,.4)}
+.ng-s{box-shadow:0 0 10px rgba(0,255,65,.25)}
+.gg{box-shadow:0 0 20px rgba(233,196,0,.35)}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.bn{
+  background:var(--neon);color:#003907;
+  font-family:'Lexend',sans-serif;font-weight:700;
+  cursor:pointer;transition:all .15s;border:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;
+}
+.bn:hover{filter:brightness(1.1);transform:scale(1.02)}
+.bn:active{transform:scale(.95)}
+
+.bg{
+  background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.1);
+  color:var(--ons);cursor:pointer;
+  font-family:'Lexend',sans-serif;
+  transition:all .15s;
+}
+.bg:hover{background:rgba(255,255,255,.1)}
+.bg:active{transform:scale(.96)}
+
+/* ── Inputs ──────────────────────────────────────────── */
+input,select,textarea{
+  background:rgba(10,14,20,.85);
+  border:1px solid rgba(255,255,255,.12);
+  color:var(--ons);outline:none;
+  transition:border-color .2s;
+  font-family:'Be Vietnam Pro',sans-serif;
+  width:100%;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--neon)}
+input::placeholder{color:#6b7280}
+
+/* ── Utility ─────────────────────────────────────────── */
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}
+.items-center{align-items:center}.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.text-center{text-align:center}.text-right{text-align:right}
+.flex-1{flex:1}.flex-wrap{flex-wrap:wrap}
+.w-full{width:100%}.h-full{height:100%}
+.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-6{gap:24px}
+.p-2{padding:8px}.p-3{padding:12px}.p-4{padding:16px}
+.p-5{padding:20px}.p-6{padding:24px}.p-8{padding:32px}
+.px-3{padding-left:12px;padding-right:12px}.px-4{padding-left:16px;padding-right:16px}
+.px-5{padding-left:20px;padding-right:20px}.px-6{padding-left:24px;padding-right:24px}
+.py-1{padding-top:4px;padding-bottom:4px}.py-2{padding-top:8px;padding-bottom:8px}
+.py-3{padding-top:12px;padding-bottom:12px}.py-4{padding-top:16px;padding-bottom:16px}
+.py-6{padding-top:24px;padding-bottom:24px}.py-8{padding-top:32px;padding-bottom:32px}
+.py-16{padding-top:64px;padding-bottom:64px}
+.mb-1{margin-bottom:4px}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}
+.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}.mb-8{margin-bottom:32px}
+.mb-10{margin-bottom:40px}.mt-1{margin-top:4px}.mt-2{margin-top:8px}
+.mt-3{margin-top:12px}.mt-4{margin-top:16px}.ml-auto{margin-left:auto}
+.mx-auto{margin-left:auto;margin-right:auto}
+.rounded{border-radius:4px}.rounded-lg{border-radius:8px}
+.rounded-xl{border-radius:12px}.rounded-2xl{border-radius:16px}.rounded-full{border-radius:9999px}
+.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}
+.overflow-x-hidden{overflow-x:hidden}
+.relative{position:relative}.absolute{position:absolute}
+.fixed{position:fixed}.sticky{position:sticky}
+.inset-0{top:0;right:0;bottom:0;left:0}
+.top-0{top:0}.left-0{left:0}.right-0{right:0}.bottom-0{bottom:0}
+.z-50{z-index:50}.z-40{z-index:40}.z-10{z-index:10}
+.w-2{width:8px}.h-2{height:8px}.w-full{width:100%}
+.w-9{width:36px}.h-9{height:36px}
+.w-10{width:40px}.h-10{height:40px}
+.w-48{width:192px}
+.text-xs{font-size:12px;line-height:1.5}
+.text-sm{font-size:14px;line-height:1.5}
+.text-base{font-size:16px;line-height:1.5}
+.text-lg{font-size:18px;line-height:1.5}
+.text-xl{font-size:20px;line-height:1.4}
+.text-2xl{font-size:24px;line-height:1.3}
+.text-3xl{font-size:30px;line-height:1.2}
+.text-4xl{font-size:36px;line-height:1.1}
+.text-5xl{font-size:48px;line-height:1.05}
+.font-bold{font-weight:700}.font-black{font-weight:900}
+.font-medium{font-weight:500}.font-normal{font-weight:400}
+.italic{font-style:italic}.uppercase{text-transform:uppercase}
+.tracking-widest{letter-spacing:.1em}
+.space-y-1>*+*{margin-top:4px}
+.space-y-2>*+*{margin-top:8px}
+.space-y-3>*+*{margin-top:12px}
+.space-y-4>*+*{margin-top:16px}
+.space-y-5>*+*{margin-top:20px}
+.border-b{border-bottom:1px solid rgba(255,255,255,.08)}
+.border-t{border-top:1px solid rgba(255,255,255,.08)}
+.border-r{border-right:1px solid rgba(255,255,255,.08)}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,1fr)}
+.grid-cols-3{grid-template-columns:repeat(3,1fr)}
+.break-all{word-break:break-all}
+.pointer-events-none{pointer-events:none}
+.max-w-xs{max-width:320px}.max-w-md{max-width:448px}
+.max-w-2xl{max-width:672px}.max-w-sm{max-width:384px}
+
+/* ── Scrollbar ───────────────────────────────────────── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#31353c;border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--neon)}
+
+/* ── Material Symbols ────────────────────────────────── */
+.ms{
+  font-family:'Material Symbols Outlined';
+  font-weight:normal;font-style:normal;
+  font-size:20px;line-height:1;
+  display:inline-block;white-space:nowrap;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;
+}
+
+/* ── Animations ──────────────────────────────────────── */
+@keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fi{animation:fi .35s ease}
+
+@keyframes pd{
+  0%,100%{opacity:1;box-shadow:0 0 8px var(--neon)}
+  50%{opacity:.4;box-shadow:none}
+}
+.pd{animation:pd 1.6s ease-in-out infinite}
+
+@keyframes ts2{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ts2{animation:ts2 40s linear infinite}
+
+@keyframes scpop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.scpop{animation:scpop .5s cubic-bezier(.34,1.56,.64,1)}
+
+@keyframes bidflash{0%{background:rgba(0,255,65,.2)}100%{background:transparent}}
+.bidflash{animation:bidflash .6s ease}
+
+/* ── Hand Cricket number buttons ─────────────────────── */
+.hc-btn{
+  cursor:pointer;transition:all .2s;
+  border-radius:14px;
+  border:2px solid rgba(255,255,255,.12);
+  background:rgba(24,28,34,.85);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:4px;padding:14px 8px;
+  user-select:none;
+}
+.hc-btn:hover{
+  border-color:rgba(0,255,65,.5);
+  background:rgba(0,255,65,.08);
+  transform:scale(1.06);
+}
+.hc-btn:active{transform:scale(.9)}
+.hc-sel{
+  border-color:var(--neon)!important;
+  background:rgba(0,255,65,.18)!important;
+  box-shadow:0 0 14px rgba(0,255,65,.35);
+}
+.hc-out{border-color:rgba(239,68,68,.4);background:rgba(239,68,68,.06)}
+.hc-out:hover{border-color:#ef4444;background:rgba(239,68,68,.15)}
+.hc-disabled{opacity:.35;pointer-events:none}
+
+/* ── Layout: Room screen ─────────────────────────────── */
+#screen-room{min-height:100vh;display:flex;flex-direction:column}
+.room-body{display:flex;flex:1;min-height:0}
+.room-sidebar{
+  width:280px;flex-shrink:0;
+  border-right:1px solid rgba(255,255,255,.07);
+  background:rgba(8,12,18,.7);
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.room-main{flex:1;overflow-y:auto;min-height:0}
+
+/* ── Ticker ──────────────────────────────────────────── */
+.ticker-wrap{overflow:hidden;height:36px;display:flex;align-items:center;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(8,12,18,.5)}
+.ticker-inner{display:flex;gap:12px;width:max-content;align-items:center}
+
+/* ── Topbar ──────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:50;height:52px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;gap:12px;
+  background:rgba(8,12,18,.97);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+  flex-shrink:0;
+}
+
+/* ── Setup screen ────────────────────────────────────── */
+#screen-setup{
+  min-height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at 30% 40%,rgba(0,255,65,.06),transparent 60%),var(--surf);
+}
+
+/* ── Auction grid ────────────────────────────────────── */
+.auction-grid{
+  display:grid;
+  grid-template-columns:260px 1fr 240px;
+  gap:20px;padding:20px;
+}
+@media(max-width:1100px){
+  .auction-grid{grid-template-columns:1fr 1fr;padding:12px;gap:12px}
+  .auction-col-3{grid-column:span 2}
+  .room-sidebar{width:220px}
+}
+@media(max-width:700px){
+  .auction-grid{grid-template-columns:1fr;padding:10px;gap:10px}
+  .auction-col-3{grid-column:unset}
+  .room-sidebar{width:100%;border-right:none;border-bottom:1px solid rgba(255,255,255,.07)}
+  .room-body{flex-direction:column}
+}
+
+/* ── Setup warning ───────────────────────────────────── */
+.setup-warning{
+  width:100%;max-width:640px;margin-bottom:20px;padding:16px;
+  border-radius:12px;
+  background:rgba(233,196,0,.1);border:2px solid rgba(233,196,0,.4);
+}
+/* ── Footer notice ───────────────────────────────────── */
+#setup-footer{
+  position:fixed;bottom:0;left:0;right:0;
+  background:rgba(8,12,18,.98);
+  border-top:1px solid rgba(233,196,0,.3);
+  padding:10px 20px;
+  display:flex;align-items:center;gap:12px;
+  z-index:100;
+}
+/* ── Tabs ────────────────────────────────────────────── */
+.tab-active{
+  background:rgba(0,255,65,.08);color:var(--neon);
+  border-bottom:2px solid var(--neon);
+}
+.tab-inactive{
+  background:transparent;color:#9ca3af;
+  border-bottom:1px solid rgba(255,255,255,.1);
+}
+.tab-btn{
+  flex:1;padding:14px;font-weight:900;font-size:13px;
+  font-family:'Lexend',sans-serif;cursor:pointer;
+  border:none;transition:all .2s;
+}
+/* ── Player card ─────────────────────────────────────── */
+.player-card-wrap{
+  border-radius:16px;overflow:hidden;position:relative;
+  background:#111418;border:2px solid rgba(255,255,255,.1);
+  aspect-ratio:3/4;max-width:260px;margin:0 auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.7);
+}
+/* ── Member chip ─────────────────────────────────────── */
+.member-chip{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 12px;border-radius:10px;
+  background:rgba(30,36,46,.85);border:1px solid rgba(255,255,255,.08);
+  margin-bottom:6px;
+}
+/* ── Num picker ──────────────────────────────────────── */
+.num-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:10px;max-width:300px;margin:0 auto;
+}
+/* ── Bid feed item ───────────────────────────────────── */
+.feed-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:8px;
+  font-size:12px;margin-bottom:4px;
+  animation:fi .3s ease;
+}
+/* ── Chat item ───────────────────────────────────────── */
+.chat-item{
+  font-size:12px;padding:6px 8px;border-radius:6px;
+  line-height:1.5;color:var(--ons-d);
+  border-left:2px solid rgba(255,255,255,.1);
+  margin-bottom:3px;
+}
+/* ── Over ball ───────────────────────────────────────── */
+.over-ball{
+  width:34px;height:34px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Lexend',sans-serif;font-weight:900;font-size:13px;
+  flex-shrink:0;
+}
+/* ── Section header ──────────────────────────────────── */
+.sec-hd{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+/* ── code ────────────────────────────────────────────── */
+code{
+  background:rgba(255,255,255,.1);
+  padding:1px 5px;border-radius:4px;
+  font-size:11px;font-family:monospace;
+}
+</style>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, update, onValue, push, serverTimestamp, remove, onDisconnect }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ════════════════════════════════════════════════════════
+//  🔥 PASTE YOUR FIREBASE CONFIG HERE
+//  Get it from: Firebase Console → Project Settings → Your apps
+// ════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+// ════════════════════════════════════════════════════════
+
+const app = initializeApp(FIREBASE_CONFIG);
+const db = getDatabase(app);
+
+// ─── ALL 500 IPL PLAYERS ────────────────────────────────
+const ALL_PLAYERS = [
+  {id:"p001",n:"Virat Kohli",t:"RCB",r:"BAT",base:20,bat:96,bwl:15,fld:90,nat:"IND"},
+  {id:"p002",n:"Rohit Sharma",t:"MI",r:"BAT",base:20,bat:92,bwl:10,fld:84,nat:"IND"},
+  {id:"p003",n:"Jasprit Bumrah",t:"MI",r:"BOWL",base:20,bat:20,bwl:97,fld:78,nat:"IND"},
+  {id:"p004",n:"MS Dhoni",t:"CSK",r:"BAT",base:4,bat:78,bwl:5,fld:88,nat:"IND"},
+  {id:"p005",n:"Suryakumar Yadav",t:"MI",r:"BAT",base:20,bat:93,bwl:12,fld:86,nat:"IND"},
+  {id:"p006",n:"Hardik Pandya",t:"MI",r:"AR",base:20,bat:84,bwl:82,fld:85,nat:"IND"},
+  {id:"p007",n:"Tilak Varma",t:"MI",r:"AR",base:8,bat:80,bwl:55,fld:80,nat:"IND"},
+  {id:"p008",n:"Ruturaj Gaikwad",t:"CSK",r:"BAT",base:18,bat:89,bwl:12,fld:84,nat:"IND"},
+  {id:"p009",n:"Ravindra Jadeja",t:"CSK",r:"AR",base:18,bat:78,bwl:85,fld:92,nat:"IND"},
+  {id:"p010",n:"Matheesha Pathirana",t:"CSK",r:"BOWL",base:20,bat:18,bwl:90,fld:72,nat:"SL"},
+  {id:"p011",n:"Shivam Dube",t:"CSK",r:"AR",base:12,bat:79,bwl:60,fld:76,nat:"IND"},
+  {id:"p012",n:"Axar Patel",t:"DC",r:"AR",base:16.5,bat:76,bwl:83,fld:82,nat:"IND"},
+  {id:"p013",n:"Kuldeep Yadav",t:"DC",r:"BOWL",base:13.25,bat:22,bwl:88,fld:75,nat:"IND"},
+  {id:"p014",n:"KL Rahul",t:"DC",r:"BAT",base:20,bat:90,bwl:8,fld:88,nat:"IND"},
+  {id:"p015",n:"Mitchell Starc",t:"DC",r:"BOWL",base:20,bat:30,bwl:88,fld:74,nat:"AUS"},
+  {id:"p016",n:"Faf du Plessis",t:"DC",r:"BAT",base:20,bat:85,bwl:15,fld:87,nat:"SA"},
+  {id:"p017",n:"Heinrich Klaasen",t:"SRH",r:"BAT",base:20,bat:91,bwl:5,fld:84,nat:"SA"},
+  {id:"p018",n:"Pat Cummins",t:"SRH",r:"AR",base:20,bat:60,bwl:90,fld:80,nat:"AUS"},
+  {id:"p019",n:"Abhishek Sharma",t:"SRH",r:"AR",base:14,bat:82,bwl:68,fld:78,nat:"IND"},
+  {id:"p020",n:"Travis Head",t:"SRH",r:"BAT",base:14,bat:88,bwl:45,fld:82,nat:"AUS"},
+  {id:"p021",n:"Nitish Kumar Reddy",t:"SRH",r:"AR",base:6,bat:74,bwl:64,fld:75,nat:"IND"},
+  {id:"p022",n:"Mohammed Shami",t:"SRH",r:"BOWL",base:20,bat:22,bwl:92,fld:72,nat:"IND"},
+  {id:"p023",n:"Ishan Kishan",t:"SRH",r:"BAT",base:20,bat:86,bwl:5,fld:82,nat:"IND"},
+  {id:"p024",n:"Harshal Patel",t:"SRH",r:"AR",base:20,bat:50,bwl:80,fld:74,nat:"IND"},
+  {id:"p025",n:"Rinku Singh",t:"KKR",r:"BAT",base:13,bat:84,bwl:12,fld:80,nat:"IND"},
+  {id:"p026",n:"Varun Chakravarthy",t:"KKR",r:"AR",base:12,bat:30,bwl:85,fld:72,nat:"IND"},
+  {id:"p027",n:"Sunil Narine",t:"KKR",r:"BOWL",base:12,bat:68,bwl:88,fld:78,nat:"WI"},
+  {id:"p028",n:"Andre Russell",t:"KKR",r:"AR",base:12,bat:86,bwl:82,fld:80,nat:"WI"},
+  {id:"p029",n:"Harshit Rana",t:"KKR",r:"BOWL",base:4,bat:25,bwl:80,fld:72,nat:"IND"},
+  {id:"p030",n:"Quinton de Kock",t:"KKR",r:"BAT",base:20,bat:88,bwl:5,fld:85,nat:"SA"},
+  {id:"p031",n:"Anrich Nortje",t:"KKR",r:"BOWL",base:20,bat:22,bwl:87,fld:72,nat:"SA"},
+  {id:"p032",n:"Venkatesh Iyer",t:"KKR",r:"AR",base:20,bat:80,bwl:64,fld:78,nat:"IND"},
+  {id:"p033",n:"Moeen Ali",t:"KKR",r:"AR",base:20,bat:74,bwl:76,fld:76,nat:"ENG"},
+  {id:"p034",n:"Spencer Johnson",t:"KKR",r:"BOWL",base:20,bat:22,bwl:82,fld:70,nat:"AUS"},
+  {id:"p035",n:"Ramandeep Singh",t:"KKR",r:"AR",base:4,bat:72,bwl:58,fld:74,nat:"IND"},
+  {id:"p036",n:"Sanju Samson",t:"RR",r:"BAT",base:18,bat:90,bwl:5,fld:86,nat:"IND"},
+  {id:"p037",n:"Yashasvi Jaiswal",t:"RR",r:"AR",base:18,bat:91,bwl:30,fld:82,nat:"IND"},
+  {id:"p038",n:"Riyan Parag",t:"RR",r:"AR",base:14,bat:80,bwl:58,fld:78,nat:"IND"},
+  {id:"p039",n:"Dhruv Jurel",t:"RR",r:"BAT",base:14,bat:78,bwl:5,fld:84,nat:"IND"},
+  {id:"p040",n:"Shimron Hetmyer",t:"RR",r:"BAT",base:11,bat:85,bwl:10,fld:78,nat:"WI"},
+  {id:"p041",n:"Wanindu Hasaranga",t:"RR",r:"BOWL",base:20,bat:48,bwl:88,fld:76,nat:"SL"},
+  {id:"p042",n:"Fazalhaq Farooqi",t:"RR",r:"BOWL",base:20,bat:18,bwl:86,fld:70,nat:"AFG"},
+  {id:"p043",n:"Jofra Archer",t:"RR",r:"BOWL",base:20,bat:30,bwl:89,fld:74,nat:"ENG"},
+  {id:"p044",n:"Kwena Maphaka",t:"RR",r:"BOWL",base:7.5,bat:15,bwl:76,fld:68,nat:"SA"},
+  {id:"p045",n:"Vaibhav Suryavanshi",t:"RR",r:"BAT",base:3,bat:70,bwl:5,fld:72,nat:"IND"},
+  {id:"p046",n:"Rashid Khan",t:"GT",r:"BOWL",base:18,bat:50,bwl:96,fld:82,nat:"AFG"},
+  {id:"p047",n:"Shubman Gill",t:"GT",r:"BAT",base:16.5,bat:92,bwl:15,fld:86,nat:"IND"},
+  {id:"p048",n:"Sai Sudharsan",t:"GT",r:"AR",base:8.5,bat:82,bwl:40,fld:80,nat:"IND"},
+  {id:"p049",n:"Jos Buttler",t:"GT",r:"BAT",base:20,bat:92,bwl:5,fld:84,nat:"ENG"},
+  {id:"p050",n:"Kagiso Rabada",t:"GT",r:"BOWL",base:20,bat:28,bwl:90,fld:74,nat:"SA"},
+  {id:"p051",n:"Mohammed Siraj",t:"GT",r:"BOWL",base:20,bat:20,bwl:86,fld:72,nat:"IND"},
+  {id:"p052",n:"Washington Sundar",t:"GT",r:"AR",base:20,bat:72,bwl:80,fld:78,nat:"IND"},
+  {id:"p053",n:"Rahul Tewatia",t:"GT",r:"AR",base:4,bat:74,bwl:62,fld:74,nat:"IND"},
+  {id:"p054",n:"Prasidh Krishna",t:"GT",r:"BOWL",base:20,bat:22,bwl:84,fld:72,nat:"IND"},
+  {id:"p055",n:"Gerald Coetzee",t:"GT",r:"BOWL",base:12.5,bat:20,bwl:80,fld:70,nat:"SA"},
+  {id:"p056",n:"Nicholas Pooran",t:"LSG",r:"BAT",base:21,bat:90,bwl:5,fld:83,nat:"WI"},
+  {id:"p057",n:"Rishabh Pant",t:"LSG",r:"BAT",base:20,bat:91,bwl:5,fld:88,nat:"IND"},
+  {id:"p058",n:"Ravi Bishnoi",t:"LSG",r:"BOWL",base:11,bat:32,bwl:84,fld:75,nat:"IND"},
+  {id:"p059",n:"Mayank Yadav",t:"LSG",r:"BOWL",base:11,bat:20,bwl:88,fld:72,nat:"IND"},
+  {id:"p060",n:"David Miller",t:"LSG",r:"BAT",base:15,bat:86,bwl:10,fld:80,nat:"SA"},
+  {id:"p061",n:"Avesh Khan",t:"LSG",r:"BOWL",base:20,bat:20,bwl:82,fld:70,nat:"IND"},
+  {id:"p062",n:"Ayush Badoni",t:"LSG",r:"AR",base:4,bat:72,bwl:52,fld:74,nat:"IND"},
+  {id:"p063",n:"Shahbaz Ahmed",t:"LSG",r:"AR",base:10,bat:70,bwl:72,fld:74,nat:"IND"},
+  {id:"p064",n:"Mitchell Marsh",t:"LSG",r:"AR",base:20,bat:80,bwl:74,fld:78,nat:"AUS"},
+  {id:"p065",n:"Shreyas Iyer",t:"PBKS",r:"BAT",base:20,bat:89,bwl:12,fld:84,nat:"IND"},
+  {id:"p066",n:"Arshdeep Singh",t:"PBKS",r:"BOWL",base:20,bat:28,bwl:88,fld:74,nat:"IND"},
+  {id:"p067",n:"Yuzvendra Chahal",t:"PBKS",r:"BOWL",base:20,bat:20,bwl:87,fld:74,nat:"IND"},
+  {id:"p068",n:"Glenn Maxwell",t:"PBKS",r:"AR",base:20,bat:84,bwl:74,fld:82,nat:"AUS"},
+  {id:"p069",n:"Marco Jansen",t:"PBKS",r:"AR",base:12.5,bat:62,bwl:82,fld:76,nat:"SA"},
+  {id:"p070",n:"Liam Livingstone",t:"RCB",r:"AR",base:20,bat:84,bwl:74,fld:80,nat:"ENG"},
+  {id:"p071",n:"Phil Salt",t:"RCB",r:"BAT",base:20,bat:88,bwl:5,fld:82,nat:"ENG"},
+  {id:"p072",n:"Bhuvneshwar Kumar",t:"RCB",r:"BOWL",base:20,bat:28,bwl:84,fld:74,nat:"IND"},
+  {id:"p073",n:"Josh Hazlewood",t:"RCB",r:"BOWL",base:20,bat:22,bwl:86,fld:72,nat:"AUS"},
+  {id:"p074",n:"Tim David",t:"RCB",r:"AR",base:20,bat:84,bwl:42,fld:76,nat:"SGP"},
+  {id:"p075",n:"Krunal Pandya",t:"RCB",r:"AR",base:20,bat:74,bwl:76,fld:78,nat:"IND"},
+  {id:"p076",n:"Jacob Bethell",t:"RCB",r:"AR",base:12.5,bat:78,bwl:68,fld:76,nat:"ENG"},
+  {id:"p077",n:"Romario Shepherd",t:"RCB",r:"AR",base:15,bat:74,bwl:72,fld:74,nat:"WI"},
+  {id:"p078",n:"Lungi Ngidi",t:"RCB",r:"BOWL",base:10,bat:20,bwl:80,fld:70,nat:"SA"},
+  {id:"p079",n:"Rajat Patidar",t:"RCB",r:"BAT",base:10,bat:82,bwl:10,fld:78,nat:"IND"},
+  {id:"p080",n:"Ravichandran Ashwin",t:"CSK",r:"AR",base:20,bat:60,bwl:88,fld:76,nat:"IND"},
+  {id:"p081",n:"Devon Conway",t:"CSK",r:"BAT",base:20,bat:86,bwl:5,fld:82,nat:"NZ"},
+  {id:"p082",n:"Sam Curran",t:"CSK",r:"AR",base:20,bat:70,bwl:82,fld:78,nat:"ENG"},
+  {id:"p083",n:"Nathan Ellis",t:"CSK",r:"BOWL",base:12.5,bat:18,bwl:78,fld:68,nat:"AUS"},
+  {id:"p084",n:"Jamie Overton",t:"CSK",r:"AR",base:15,bat:64,bwl:76,fld:72,nat:"ENG"},
+  {id:"p085",n:"Deepak Chahar",t:"MI",r:"BOWL",base:20,bat:34,bwl:82,fld:74,nat:"IND"},
+  {id:"p086",n:"Trent Boult",t:"MI",r:"BOWL",base:20,bat:24,bwl:86,fld:72,nat:"NZ"},
+  {id:"p087",n:"Will Jacks",t:"MI",r:"AR",base:20,bat:78,bwl:72,fld:76,nat:"ENG"},
+  {id:"p088",n:"Mitchell Santner",t:"MI",r:"AR",base:20,bat:62,bwl:78,fld:76,nat:"NZ"},
+  {id:"p089",n:"Ryan Rickelton",t:"MI",r:"BAT",base:10,bat:80,bwl:5,fld:82,nat:"SA"},
+  {id:"p090",n:"Tristan Stubbs",t:"DC",r:"BAT",base:10,bat:80,bwl:10,fld:78,nat:"SA"},
+  {id:"p091",n:"Abishek Porel",t:"DC",r:"BAT",base:4,bat:72,bwl:5,fld:76,nat:"IND"},
+  {id:"p092",n:"Harry Brook",t:"DC",r:"BAT",base:20,bat:88,bwl:20,fld:82,nat:"ENG"},
+  {id:"p093",n:"Jake Fraser-McGurk",t:"DC",r:"BAT",base:20,bat:86,bwl:10,fld:80,nat:"AUS"},
+  {id:"p094",n:"Mukesh Kumar",t:"DC",r:"BOWL",base:20,bat:18,bwl:78,fld:68,nat:"IND"},
+  {id:"p095",n:"Axar Patel",t:"DC",r:"AR",base:16.5,bat:76,bwl:83,fld:82,nat:"IND"},
+  {id:"p096",n:"Brydon Carse",t:"SRH",r:"AR",base:10,bat:60,bwl:76,fld:72,nat:"ENG"},
+  {id:"p097",n:"Abhinav Manohar",t:"SRH",r:"BAT",base:3,bat:70,bwl:10,fld:70,nat:"IND"},
+  {id:"p098",n:"Zeeshan Ansari",t:"SRH",r:"BOWL",base:3,bat:15,bwl:68,fld:62,nat:"IND"},
+  {id:"p099",n:"Aaron Hardie",t:"PBKS",r:"AR",base:12.5,bat:74,bwl:70,fld:74,nat:"AUS"},
+  {id:"p100",n:"Azmatullah Omarzai",t:"PBKS",r:"AR",base:15,bat:72,bwl:74,fld:72,nat:"AFG"},
+  {id:"p101",n:"Xavier Bartlett",t:"PBKS",r:"BOWL",base:7.5,bat:20,bwl:78,fld:70,nat:"AUS"},
+  {id:"p102",n:"Lockie Ferguson",t:"PBKS",r:"BOWL",base:20,bat:22,bwl:84,fld:72,nat:"NZ"},
+  {id:"p103",n:"Prabhsimran Singh",t:"PBKS",r:"BAT",base:4,bat:76,bwl:5,fld:74,nat:"IND"},
+  {id:"p104",n:"Shashank Singh",t:"PBKS",r:"AR",base:5.5,bat:74,bwl:52,fld:72,nat:"IND"},
+  {id:"p105",n:"David Warner",t:"-",r:"BAT",base:20,bat:88,bwl:10,fld:82,nat:"AUS"},
+  {id:"p106",n:"Jonny Bairstow",t:"-",r:"BAT",base:20,bat:85,bwl:5,fld:82,nat:"ENG"},
+  {id:"p107",n:"Kane Williamson",t:"-",r:"BAT",base:20,bat:87,bwl:15,fld:83,nat:"NZ"},
+  {id:"p108",n:"Finn Allen",t:"-",r:"BAT",base:20,bat:84,bwl:5,fld:78,nat:"NZ"},
+  {id:"p109",n:"Ben Duckett",t:"-",r:"BAT",base:20,bat:83,bwl:10,fld:79,nat:"ENG"},
+  {id:"p110",n:"Rilee Rossouw",t:"-",r:"BAT",base:20,bat:84,bwl:5,fld:78,nat:"SA"},
+  {id:"p111",n:"Steven Smith",t:"-",r:"BAT",base:20,bat:85,bwl:25,fld:80,nat:"AUS"},
+  {id:"p112",n:"Evin Lewis",t:"-",r:"BAT",base:20,bat:84,bwl:5,fld:76,nat:"WI"},
+  {id:"p113",n:"Rassie van der Dussen",t:"-",r:"BAT",base:20,bat:85,bwl:15,fld:80,nat:"SA"},
+  {id:"p114",n:"Mark Chapman",t:"-",r:"BAT",base:15,bat:80,bwl:20,fld:78,nat:"NZ"},
+  {id:"p115",n:"Josh Inglis",t:"PBKS",r:"BAT",base:20,bat:82,bwl:5,fld:83,nat:"AUS"},
+  {id:"p116",n:"Aiden Markram",t:"LSG",r:"BAT",base:20,bat:84,bwl:40,fld:80,nat:"SA"},
+  {id:"p117",n:"Devdutt Padikkal",t:"RCB",r:"BAT",base:20,bat:81,bwl:10,fld:79,nat:"IND"},
+  {id:"p118",n:"Prithvi Shaw",t:"-",r:"BAT",base:7.5,bat:80,bwl:10,fld:74,nat:"IND"},
+  {id:"p119",n:"Mayank Agarwal",t:"-",r:"BAT",base:10,bat:80,bwl:10,fld:76,nat:"IND"},
+  {id:"p120",n:"Shai Hope",t:"-",r:"BAT",base:12.5,bat:80,bwl:5,fld:82,nat:"WI"},
+  {id:"p121",n:"Rohit Sharma",t:"MI",r:"BAT",base:20,bat:92,bwl:10,fld:84,nat:"IND"},
+  {id:"p122",n:"Sherfane Rutherford",t:"GT",r:"BAT",base:15,bat:78,bwl:10,fld:74,nat:"WI"},
+  {id:"p123",n:"Glenn Phillips",t:"GT",r:"BAT",base:20,bat:83,bwl:40,fld:80,nat:"NZ"},
+  {id:"p124",n:"Rovman Powell",t:"KKR",r:"BAT",base:15,bat:81,bwl:10,fld:76,nat:"WI"},
+  {id:"p125",n:"Ajinkya Rahane",t:"KKR",r:"BAT",base:15,bat:78,bwl:10,fld:79,nat:"IND"},
+  {id:"p126",n:"Rahul Tripathi",t:"CSK",r:"BAT",base:7.5,bat:76,bwl:10,fld:75,nat:"IND"},
+  {id:"p127",n:"Jitesh Sharma",t:"RCB",r:"BAT",base:10,bat:78,bwl:5,fld:80,nat:"IND"},
+  {id:"p128",n:"Faf du Plessis",t:"DC",r:"BAT",base:20,bat:85,bwl:15,fld:87,nat:"SA"},
+  {id:"p129",n:"Dewald Brevis",t:"-",r:"BAT",base:7.5,bat:78,bwl:5,fld:74,nat:"SA"},
+  {id:"p130",n:"Sam Billings",t:"-",r:"BAT",base:15,bat:78,bwl:5,fld:82,nat:"ENG"},
+  {id:"p131",n:"Waqar Salamkheil",t:"-",r:"BOWL",base:7.5,bat:10,bwl:80,fld:68,nat:"AFG"},
+  {id:"p132",n:"Adam Zampa",t:"SRH",r:"BOWL",base:20,bat:18,bwl:82,fld:72,nat:"AUS"},
+  {id:"p133",n:"Rahul Chahar",t:"SRH",r:"BOWL",base:10,bat:20,bwl:78,fld:68,nat:"IND"},
+  {id:"p134",n:"Murugan Ashwin",t:"-",r:"BOWL",base:3,bat:15,bwl:72,fld:65,nat:"IND"},
+  {id:"p135",n:"Piyush Chawla",t:"-",r:"BOWL",base:5,bat:22,bwl:75,fld:66,nat:"IND"},
+  {id:"p136",n:"Chris Jordan",t:"-",r:"BOWL",base:20,bat:30,bwl:82,fld:74,nat:"ENG"},
+  {id:"p137",n:"Tymal Mills",t:"-",r:"BOWL",base:20,bat:12,bwl:80,fld:68,nat:"ENG"},
+  {id:"p138",n:"Mustafizur Rahman",t:"-",r:"BOWL",base:20,bat:14,bwl:82,fld:70,nat:"BAN"},
+  {id:"p139",n:"Adam Milne",t:"-",r:"BOWL",base:20,bat:15,bwl:80,fld:70,nat:"NZ"},
+  {id:"p140",n:"Tabraiz Shamsi",t:"-",r:"BOWL",base:20,bat:14,bwl:80,fld:68,nat:"SA"},
+  {id:"p141",n:"Mujeeb Ur Rahman",t:"-",r:"BOWL",base:20,bat:12,bwl:82,fld:68,nat:"AFG"},
+  {id:"p142",n:"Adil Rashid",t:"-",r:"BOWL",base:20,bat:25,bwl:80,fld:70,nat:"ENG"},
+  {id:"p143",n:"Nandre Burger",t:"-",r:"BOWL",base:12.5,bat:15,bwl:78,fld:68,nat:"SA"},
+  {id:"p144",n:"William O'Rourke",t:"-",r:"BOWL",base:15,bat:15,bwl:78,fld:68,nat:"NZ"},
+  {id:"p145",n:"Jason Behrendorff",t:"-",r:"BOWL",base:15,bat:14,bwl:76,fld:66,nat:"AUS"},
+  {id:"p146",n:"Riley Meredith",t:"-",r:"BOWL",base:15,bat:14,bwl:76,fld:66,nat:"AUS"},
+  {id:"p147",n:"Daniel Worrall",t:"-",r:"BOWL",base:15,bat:15,bwl:76,fld:66,nat:"AUS"},
+  {id:"p148",n:"Jhye Richardson",t:"-",r:"BOWL",base:15,bat:16,bwl:78,fld:68,nat:"AUS"},
+  {id:"p149",n:"Matt Henry",t:"-",r:"BOWL",base:20,bat:18,bwl:80,fld:70,nat:"NZ"},
+  {id:"p150",n:"Tim Southee",t:"-",r:"BOWL",base:15,bat:22,bwl:78,fld:70,nat:"NZ"},
+  {id:"p151",n:"Kyle Jamieson",t:"-",r:"BOWL",base:15,bat:25,bwl:76,fld:68,nat:"NZ"},
+  {id:"p152",n:"Matthew Potts",t:"-",r:"BOWL",base:15,bat:22,bwl:74,fld:66,nat:"ENG"},
+  {id:"p153",n:"James Anderson",t:"-",r:"BOWL",base:12.5,bat:14,bwl:74,fld:66,nat:"ENG"},
+  {id:"p154",n:"Gus Atkinson",t:"-",r:"AR",base:20,bat:62,bwl:78,fld:72,nat:"ENG"},
+  {id:"p155",n:"Tom Curran",t:"-",r:"AR",base:20,bat:58,bwl:74,fld:70,nat:"ENG"},
+  {id:"p156",n:"Jason Holder",t:"-",r:"AR",base:20,bat:64,bwl:76,fld:74,nat:"WI"},
+  {id:"p157",n:"James Neesham",t:"-",r:"AR",base:15,bat:68,bwl:72,fld:70,nat:"NZ"},
+  {id:"p158",n:"Shakib Al Hasan",t:"-",r:"AR",base:10,bat:70,bwl:78,fld:74,nat:"BAN"},
+  {id:"p159",n:"Mehidy Hasan Miraz",t:"-",r:"AR",base:10,bat:62,bwl:74,fld:70,nat:"BAN"},
+  {id:"p160",n:"Mohammad Nabi",t:"-",r:"AR",base:15,bat:68,bwl:76,fld:72,nat:"AFG"},
+  {id:"p161",n:"Chris Green",t:"-",r:"AR",base:10,bat:56,bwl:72,fld:68,nat:"AUS"},
+  {id:"p162",n:"Ashton Agar",t:"-",r:"AR",base:12.5,bat:60,bwl:72,fld:70,nat:"AUS"},
+  {id:"p163",n:"Michael Bracewell",t:"-",r:"AR",base:15,bat:68,bwl:70,fld:70,nat:"NZ"},
+  {id:"p164",n:"Sikandar Raza",t:"-",r:"AR",base:12.5,bat:70,bwl:72,fld:70,nat:"ZIM"},
+  {id:"p165",n:"Roston Chase",t:"-",r:"AR",base:7.5,bat:66,bwl:70,fld:68,nat:"WI"},
+  {id:"p166",n:"Daryl Mitchell",t:"-",r:"AR",base:20,bat:78,bwl:60,fld:74,nat:"NZ"},
+  {id:"p167",n:"Sean Abbott",t:"-",r:"AR",base:20,bat:50,bwl:76,fld:70,nat:"AUS"},
+  {id:"p168",n:"Dan Lawrence",t:"-",r:"AR",base:10,bat:68,bwl:60,fld:70,nat:"ENG"},
+  {id:"p169",n:"Nathan Smith",t:"-",r:"AR",base:10,bat:60,bwl:70,fld:68,nat:"NZ"},
+  {id:"p170",n:"Qais Ahmad",t:"-",r:"AR",base:7.5,bat:40,bwl:78,fld:65,nat:"AFG"},
+  {id:"p171",n:"Kamindu Mendis",t:"SRH",r:"AR",base:7.5,bat:72,bwl:68,fld:72,nat:"SL"},
+  {id:"p172",n:"Krunal Pandya",t:"RCB",r:"AR",base:20,bat:74,bwl:76,fld:78,nat:"IND"},
+  {id:"p173",n:"Kyle Mayers",t:"-",r:"AR",base:15,bat:72,bwl:66,fld:70,nat:"WI"},
+  {id:"p174",n:"Matthew Short",t:"-",r:"AR",base:7.5,bat:68,bwl:60,fld:68,nat:"AUS"},
+  {id:"p175",n:"Dominic Drakes",t:"-",r:"AR",base:12.5,bat:60,bwl:72,fld:68,nat:"WI"},
+  {id:"p176",n:"Matthew Forde",t:"-",r:"AR",base:12.5,bat:58,bwl:72,fld:68,nat:"WI"},
+  {id:"p177",n:"Cooper Connolly",t:"-",r:"AR",base:7.5,bat:64,bwl:66,fld:66,nat:"AUS"},
+  {id:"p178",n:"Alick Athanaze",t:"-",r:"AR",base:7.5,bat:68,bwl:50,fld:68,nat:"WI"},
+  {id:"p179",n:"Keemo Paul",t:"-",r:"AR",base:12.5,bat:62,bwl:70,fld:66,nat:"WI"},
+  {id:"p180",n:"Akshar Patel",t:"DC",r:"AR",base:16.5,bat:76,bwl:83,fld:82,nat:"IND"},
+  {id:"p181",n:"Shardul Thakur",t:"-",r:"AR",base:20,bat:62,bwl:74,fld:72,nat:"IND"},
+  {id:"p182",n:"Nitish Rana",t:"RR",r:"AR",base:15,bat:76,bwl:60,fld:72,nat:"IND"},
+  {id:"p183",n:"Rachin Ravindra",t:"CSK",r:"AR",base:15,bat:78,bwl:50,fld:74,nat:"NZ"},
+  {id:"p184",n:"Sai Kishore",t:"GT",r:"AR",base:7.5,bat:40,bwl:76,fld:68,nat:"IND"},
+  {id:"p185",n:"Jayant Yadav",t:"GT",r:"AR",base:7.5,bat:50,bwl:74,fld:68,nat:"IND"},
+  {id:"p186",n:"Deepak Hooda",t:"CSK",r:"AR",base:7.5,bat:72,bwl:50,fld:70,nat:"IND"},
+  {id:"p187",n:"Marcus Stoinis",t:"PBKS",r:"AR",base:20,bat:78,bwl:68,fld:76,nat:"AUS"},
+  {id:"p188",n:"Hardik Raj",t:"-",r:"AR",base:3,bat:50,bwl:52,fld:55,nat:"IND"},
+  {id:"p189",n:"Vijay Shankar",t:"CSK",r:"AR",base:3,bat:65,bwl:60,fld:66,nat:"IND"},
+  {id:"p190",n:"Naman Dhir",t:"MI",r:"AR",base:3,bat:60,bwl:50,fld:58,nat:"IND"},
+  {id:"p191",n:"Varun Chakravarthy",t:"KKR",r:"AR",base:12,bat:30,bwl:85,fld:72,nat:"IND"},
+  {id:"p192",n:"Yash Dayal",t:"RCB",r:"BOWL",base:5,bat:16,bwl:74,fld:65,nat:"IND"},
+  {id:"p193",n:"Rasikh Salam",t:"RCB",r:"BOWL",base:3,bat:12,bwl:70,fld:62,nat:"IND"},
+  {id:"p194",n:"Suyash Sharma",t:"RCB",r:"BOWL",base:3,bat:12,bwl:68,fld:60,nat:"IND"},
+  {id:"p195",n:"Mohit Rathee",t:"RCB",r:"BOWL",base:3,bat:10,bwl:67,fld:59,nat:"IND"},
+  {id:"p196",n:"Nuwan Thushara",t:"RCB",r:"BOWL",base:7.5,bat:14,bwl:72,fld:64,nat:"SL"},
+  {id:"p197",n:"Anshul Kamboj",t:"CSK",r:"AR",base:3,bat:48,bwl:64,fld:60,nat:"IND"},
+  {id:"p198",n:"Gurjapneet Singh",t:"CSK",r:"BOWL",base:3,bat:10,bwl:65,fld:58,nat:"IND"},
+  {id:"p199",n:"Mukesh Choudhary",t:"CSK",r:"BOWL",base:3,bat:12,bwl:68,fld:60,nat:"IND"},
+  {id:"p200",n:"Deepak Chahar",t:"MI",r:"BOWL",base:20,bat:34,bwl:82,fld:74,nat:"IND"},
+  {id:"p201",n:"Karn Sharma",t:"MI",r:"BOWL",base:5,bat:22,bwl:72,fld:65,nat:"IND"},
+  {id:"p202",n:"Arjun Tendulkar",t:"MI",r:"BOWL",base:3,bat:14,bwl:65,fld:60,nat:"IND"},
+  {id:"p203",n:"Reece Topley",t:"MI",r:"BOWL",base:7.5,bat:12,bwl:72,fld:64,nat:"ENG"},
+  {id:"p204",n:"Lizaad Williams",t:"MI",r:"BOWL",base:7.5,bat:12,bwl:70,fld:62,nat:"SA"},
+  {id:"p205",n:"AM Ghazanfar",t:"MI",r:"BOWL",base:7.5,bat:14,bwl:74,fld:64,nat:"AFG"},
+  {id:"p206",n:"Vaibhav Arora",t:"KKR",r:"BOWL",base:3,bat:14,bwl:68,fld:62,nat:"IND"},
+  {id:"p207",n:"Mayank Markande",t:"KKR",r:"BOWL",base:3,bat:14,bwl:68,fld:62,nat:"IND"},
+  {id:"p208",n:"Umran Malik",t:"KKR",r:"BOWL",base:7.5,bat:12,bwl:76,fld:66,nat:"IND"},
+  {id:"p209",n:"Anukul Roy",t:"KKR",r:"AR",base:3,bat:48,bwl:66,fld:60,nat:"IND"},
+  {id:"p210",n:"Luvnith Sisodia",t:"KKR",r:"BAT",base:3,bat:65,bwl:5,fld:68,nat:"IND"},
+  {id:"p211",n:"Angkrish Raghuvanshi",t:"KKR",r:"BAT",base:3,bat:66,bwl:5,fld:68,nat:"IND"},
+  {id:"p212",n:"Akash Madhwal",t:"RR",r:"BOWL",base:3,bat:12,bwl:70,fld:62,nat:"IND"},
+  {id:"p213",n:"Kumar Kartikeya",t:"RR",r:"BOWL",base:3,bat:10,bwl:68,fld:60,nat:"IND"},
+  {id:"p214",n:"Tushar Deshpande",t:"RR",r:"BOWL",base:10,bat:14,bwl:72,fld:64,nat:"IND"},
+  {id:"p215",n:"Maheesh Theekshana",t:"RR",r:"BOWL",base:20,bat:18,bwl:82,fld:70,nat:"SL"},
+  {id:"p216",n:"Sandeep Sharma",t:"RR",r:"BOWL",base:4,bat:14,bwl:72,fld:64,nat:"IND"},
+  {id:"p217",n:"Shubham Dubey",t:"RR",r:"BAT",base:3,bat:64,bwl:10,fld:66,nat:"IND"},
+  {id:"p218",n:"Yudhvir Singh",t:"RR",r:"AR",base:3,bat:50,bwl:58,fld:58,nat:"IND"},
+  {id:"p219",n:"Manav Suthar",t:"GT",r:"BOWL",base:3,bat:10,bwl:66,fld:60,nat:"IND"},
+  {id:"p220",n:"Kulwant Khejroliya",t:"GT",r:"BOWL",base:3,bat:10,bwl:64,fld:58,nat:"IND"},
+  {id:"p221",n:"Ishant Sharma",t:"GT",r:"BOWL",base:7.5,bat:16,bwl:72,fld:64,nat:"IND"},
+  {id:"p222",n:"Nishant Sindhu",t:"GT",r:"AR",base:3,bat:52,bwl:60,fld:58,nat:"IND"},
+  {id:"p223",n:"Karim Janat",t:"GT",r:"AR",base:7.5,bat:60,bwl:66,fld:64,nat:"AFG"},
+  {id:"p224",n:"Arshad Khan",t:"GT",r:"AR",base:3,bat:44,bwl:64,fld:58,nat:"IND"},
+  {id:"p225",n:"Gurnoor Brar",t:"GT",r:"BOWL",base:3,bat:10,bwl:64,fld:58,nat:"IND"},
+  {id:"p226",n:"Mahipal Lomror",t:"GT",r:"AR",base:5,bat:65,bwl:52,fld:62,nat:"IND"},
+  {id:"p227",n:"Anuj Rawat",t:"GT",r:"BAT",base:3,bat:64,bwl:5,fld:68,nat:"IND"},
+  {id:"p228",n:"Kumar Kushagra",t:"GT",r:"BAT",base:3,bat:62,bwl:5,fld:68,nat:"IND"},
+  {id:"p229",n:"Manimaran Siddharth",t:"LSG",r:"BOWL",base:3,bat:10,bwl:64,fld:58,nat:"IND"},
+  {id:"p230",n:"Digvesh Singh",t:"LSG",r:"BOWL",base:3,bat:10,bwl:64,fld:58,nat:"IND"},
+  {id:"p231",n:"Akash Deep",t:"LSG",r:"BOWL",base:10,bat:16,bwl:74,fld:66,nat:"IND"},
+  {id:"p232",n:"Shamar Joseph",t:"LSG",r:"BOWL",base:7.5,bat:12,bwl:74,fld:64,nat:"WI"},
+  {id:"p233",n:"Abdul Samad",t:"LSG",r:"AR",base:3,bat:58,bwl:50,fld:60,nat:"IND"},
+  {id:"p234",n:"Rajvardhan Hangargekar",t:"LSG",r:"AR",base:3,bat:50,bwl:60,fld:58,nat:"IND"},
+  {id:"p235",n:"Arshin Kulkarni",t:"LSG",r:"AR",base:3,bat:52,bwl:58,fld:58,nat:"IND"},
+  {id:"p236",n:"Aryan Juyal",t:"LSG",r:"BAT",base:3,bat:60,bwl:5,fld:66,nat:"IND"},
+  {id:"p237",n:"Himmat Singh",t:"LSG",r:"BAT",base:3,bat:60,bwl:5,fld:64,nat:"IND"},
+  {id:"p238",n:"Matthew Breetzke",t:"LSG",r:"BAT",base:7.5,bat:72,bwl:5,fld:72,nat:"SA"},
+  {id:"p239",n:"David Miller",t:"LSG",r:"BAT",base:15,bat:86,bwl:10,fld:80,nat:"SA"},
+  {id:"p240",n:"Yash Thakur",t:"PBKS",r:"BOWL",base:4,bat:12,bwl:68,fld:60,nat:"IND"},
+  {id:"p241",n:"Vijaykumar Vyshak",t:"PBKS",r:"BOWL",base:3,bat:12,bwl:68,fld:60,nat:"IND"},
+  {id:"p242",n:"Kuldeep Sen",t:"PBKS",r:"BOWL",base:7.5,bat:12,bwl:70,fld:62,nat:"IND"},
+  {id:"p243",n:"Musheer Khan",t:"PBKS",r:"AR",base:3,bat:58,bwl:52,fld:58,nat:"IND"},
+  {id:"p244",n:"Priyansh Arya",t:"PBKS",r:"AR",base:3,bat:60,bwl:44,fld:60,nat:"IND"},
+  {id:"p245",n:"Praveen Dubey",t:"PBKS",r:"AR",base:3,bat:50,bwl:56,fld:56,nat:"IND"},
+  {id:"p246",n:"Nehal Wadhera",t:"PBKS",r:"BAT",base:3,bat:65,bwl:5,fld:66,nat:"IND"},
+  {id:"p247",n:"Vishnu Vinod",t:"PBKS",r:"BAT",base:3,bat:62,bwl:5,fld:66,nat:"IND"},
+  {id:"p248",n:"Harnoor Singh",t:"PBKS",r:"BAT",base:3,bat:60,bwl:5,fld:64,nat:"IND"},
+  {id:"p249",n:"Manish Pandey",t:"KKR",r:"BAT",base:7.5,bat:74,bwl:5,fld:76,nat:"IND"},
+  {id:"p250",n:"Rahmanullah Gurbaz",t:"KKR",r:"BAT",base:20,bat:82,bwl:5,fld:80,nat:"AFG"},
+  {id:"p251",n:"Karun Nair",t:"DC",r:"BAT",base:3,bat:68,bwl:5,fld:70,nat:"IND"},
+  {id:"p252",n:"Donovan Ferreira",t:"DC",r:"BAT",base:7.5,bat:70,bwl:5,fld:70,nat:"SA"},
+  {id:"p253",n:"Tripurana Vijay",t:"DC",r:"AR",base:3,bat:52,bwl:58,fld:58,nat:"IND"},
+  {id:"p254",n:"Sameer Rizvi",t:"DC",r:"AR",base:3,bat:54,bwl:50,fld:58,nat:"IND"},
+  {id:"p255",n:"Vipraj Nigam",t:"DC",r:"AR",base:3,bat:48,bwl:58,fld:56,nat:"IND"},
+  {id:"p256",n:"Ajay Mandal",t:"DC",r:"AR",base:3,bat:46,bwl:58,fld:56,nat:"IND"},
+  {id:"p257",n:"Manvanth Kumar",t:"DC",r:"AR",base:3,bat:46,bwl:56,fld:54,nat:"IND"},
+  {id:"p258",n:"Dushmantha Chameera",t:"DC",r:"BOWL",base:7.5,bat:14,bwl:74,fld:64,nat:"SL"},
+  {id:"p259",n:"T Natarajan",t:"DC",r:"BOWL",base:20,bat:14,bwl:76,fld:64,nat:"IND"},
+  {id:"p260",n:"Darshan Nalkande",t:"DC",r:"AR",base:3,bat:44,bwl:56,fld:54,nat:"IND"},
+  {id:"p261",n:"Jaydev Unadkat",t:"SRH",r:"BOWL",base:10,bat:18,bwl:74,fld:64,nat:"IND"},
+  {id:"p262",n:"Sachin Baby",t:"SRH",r:"BAT",base:3,bat:62,bwl:5,fld:64,nat:"IND"},
+  {id:"p263",n:"Atharva Taide",t:"SRH",r:"BAT",base:3,bat:60,bwl:5,fld:62,nat:"IND"},
+  {id:"p264",n:"Simarjeet Singh",t:"SRH",r:"BOWL",base:3,bat:10,bwl:64,fld:58,nat:"IND"},
+  {id:"p265",n:"Eshan Malinga",t:"SRH",r:"BOWL",base:3,bat:10,bwl:63,fld:57,nat:"SL"},
+  {id:"p266",n:"Mohit Sharma",t:"DC",r:"BOWL",base:5,bat:14,bwl:72,fld:64,nat:"IND"},
+  {id:"p267",n:"Noor Ahmad",t:"CSK",r:"BOWL",base:20,bat:14,bwl:82,fld:68,nat:"AFG"},
+  {id:"p268",n:"Khaleel Ahmed",t:"CSK",r:"BOWL",base:20,bat:16,bwl:78,fld:66,nat:"IND"},
+  {id:"p269",n:"Shreyas Gopal",t:"CSK",r:"BOWL",base:3,bat:14,bwl:70,fld:62,nat:"IND"},
+  {id:"p270",n:"Kamlesh Nagarkoti",t:"CSK",r:"AR",base:3,bat:42,bwl:60,fld:56,nat:"IND"},
+  {id:"p271",n:"Vansh Bedi",t:"CSK",r:"BAT",base:3,bat:58,bwl:5,fld:62,nat:"IND"},
+  {id:"p272",n:"Shaik Rasheed",t:"CSK",r:"BAT",base:3,bat:60,bwl:5,fld:62,nat:"IND"},
+  {id:"p273",n:"C Andre Siddarth",t:"CSK",r:"BAT",base:3,bat:56,bwl:5,fld:60,nat:"IND"},
+  {id:"p274",n:"Vijay Yadav",t:"-",r:"AR",base:3,bat:44,bwl:54,fld:52,nat:"IND"},
+  {id:"p275",n:"Swapnil Singh",t:"RCB",r:"AR",base:3,bat:46,bwl:58,fld:54,nat:"IND"},
+  {id:"p276",n:"Manoj Bhandage",t:"RCB",r:"AR",base:3,bat:50,bwl:54,fld:54,nat:"IND"},
+  {id:"p277",n:"Abhinandan Singh",t:"RCB",r:"BOWL",base:3,bat:10,bwl:62,fld:56,nat:"IND"},
+  {id:"p278",n:"Swastik Chikara",t:"RCB",r:"BAT",base:3,bat:58,bwl:5,fld:60,nat:"IND"},
+  {id:"p279",n:"Yash Dhull",t:"-",r:"BAT",base:3,bat:64,bwl:5,fld:66,nat:"IND"},
+  {id:"p280",n:"Anmolpreet Singh",t:"-",r:"BAT",base:3,bat:62,bwl:5,fld:64,nat:"IND"},
+  {id:"p281",n:"Aarya Desai",t:"-",r:"BAT",base:3,bat:56,bwl:5,fld:58,nat:"IND"},
+  {id:"p282",n:"Tom Kohler-Cadmore",t:"-",r:"BAT",base:5,bat:70,bwl:5,fld:72,nat:"ENG"},
+  {id:"p283",n:"Upendra Yadav",t:"-",r:"BAT",base:3,bat:60,bwl:5,fld:76,nat:"IND"},
+  {id:"p284",n:"Hardik Tamore",t:"-",r:"WK",base:3,bat:58,bwl:5,fld:80,nat:"IND"},
+  {id:"p285",n:"Srikar Bharat",t:"-",r:"BAT",base:7.5,bat:68,bwl:5,fld:82,nat:"IND"},
+  {id:"p286",n:"Alex Carey",t:"-",r:"BAT",base:10,bat:72,bwl:5,fld:84,nat:"AUS"},
+  {id:"p287",n:"Josh Philippe",t:"-",r:"BAT",base:7.5,bat:74,bwl:5,fld:80,nat:"AUS"},
+  {id:"p288",n:"Tim Seifert",t:"-",r:"BAT",base:12.5,bat:72,bwl:5,fld:80,nat:"NZ"},
+  {id:"p289",n:"Jordan Cox",t:"-",r:"BAT",base:12.5,bat:72,bwl:5,fld:78,nat:"ENG"},
+  {id:"p290",n:"Kusal Mendis",t:"-",r:"BAT",base:7.5,bat:74,bwl:5,fld:78,nat:"SL"},
+  {id:"p291",n:"Kusal Perera",t:"-",r:"BAT",base:7.5,bat:72,bwl:5,fld:76,nat:"SL"},
+  {id:"p292",n:"Ben McDermott",t:"-",r:"BAT",base:7.5,bat:70,bwl:5,fld:76,nat:"AUS"},
+  {id:"p293",n:"Towhid Hridoy",t:"-",r:"BAT",base:7.5,bat:70,bwl:10,fld:68,nat:"BAN"},
+  {id:"p294",n:"Mikyle Louis",t:"-",r:"BAT",base:7.5,bat:70,bwl:5,fld:68,nat:"WI"},
+  {id:"p295",n:"Harry Tector",t:"-",r:"BAT",base:7.5,bat:70,bwl:15,fld:68,nat:"IRE"},
+  {id:"p296",n:"Najibullah Zadran",t:"-",r:"BAT",base:7.5,bat:72,bwl:5,fld:68,nat:"AFG"},
+  {id:"p297",n:"Ibrahim Zadran",t:"-",r:"BAT",base:7.5,bat:72,bwl:5,fld:68,nat:"AFG"},
+  {id:"p298",n:"Will Young",t:"-",r:"BAT",base:12.5,bat:74,bwl:15,fld:70,nat:"NZ"},
+  {id:"p299",n:"Brandon King",t:"-",r:"BAT",base:7.5,bat:70,bwl:5,fld:68,nat:"WI"},
+  {id:"p300",n:"Sediqullah Atal",t:"-",r:"BAT",base:7.5,bat:68,bwl:5,fld:66,nat:"AFG"},
+  {id:"p301",n:"Pathum Nissanka",t:"-",r:"BAT",base:7.5,bat:70,bwl:10,fld:68,nat:"SL"},
+  {id:"p302",n:"Bhanuka Rajapaksa",t:"-",r:"BAT",base:7.5,bat:72,bwl:5,fld:68,nat:"SL"},
+  {id:"p303",n:"Litton Das",t:"-",r:"BAT",base:7.5,bat:70,bwl:5,fld:76,nat:"BAN"},
+  {id:"p304",n:"Tom Banton",t:"-",r:"BAT",base:20,bat:76,bwl:5,fld:74,nat:"ENG"},
+  {id:"p305",n:"Tom Latham",t:"-",r:"BAT",base:15,bat:76,bwl:5,fld:80,nat:"NZ"},
+  {id:"p306",n:"Prithvi Shaw",t:"-",r:"BAT",base:7.5,bat:80,bwl:10,fld:74,nat:"IND"},
+  {id:"p307",n:"Dhruv Kaushik",t:"-",r:"AR",base:3,bat:42,bwl:56,fld:52,nat:"IND"},
+  {id:"p308",n:"Raj Bawa",t:"MI",r:"AR",base:3,bat:50,bwl:54,fld:56,nat:"IND"},
+  {id:"p309",n:"Robin Minz",t:"MI",r:"BAT",base:3,bat:58,bwl:5,fld:64,nat:"IND"},
+  {id:"p310",n:"Bevon Jacobs",t:"MI",r:"BAT",base:3,bat:56,bwl:5,fld:62,nat:"WI"},
+  {id:"p311",n:"Vignesh Puthur",t:"MI",r:"AR",base:3,bat:42,bwl:56,fld:52,nat:"IND"},
+  {id:"p312",n:"Krishnan Shrijith",t:"MI",r:"BAT",base:3,bat:54,bwl:5,fld:66,nat:"IND"},
+  {id:"p313",n:"Mayank Dagar",t:"-",r:"AR",base:3,bat:44,bwl:60,fld:54,nat:"IND"},
+  {id:"p314",n:"Harpreet Brar",t:"PBKS",r:"AR",base:3,bat:50,bwl:62,fld:56,nat:"IND"},
+  {id:"p315",n:"Yash Dayal",t:"RCB",r:"BOWL",base:5,bat:14,bwl:72,fld:63,nat:"IND"},
+  {id:"p316",n:"Pyla Avinash",t:"PBKS",r:"BAT",base:3,bat:58,bwl:5,fld:60,nat:"IND"},
+  {id:"p317",n:"Suryansh Shedge",t:"PBKS",r:"AR",base:3,bat:50,bwl:52,fld:54,nat:"IND"},
+  {id:"p318",n:"Azmatullah Omarzai",t:"PBKS",r:"AR",base:15,bat:72,bwl:74,fld:72,nat:"AFG"},
+  {id:"p319",n:"Ramakrishna Ghosh",t:"CSK",r:"AR",base:3,bat:40,bwl:56,fld:52,nat:"IND"},
+  {id:"p320",n:"Vijayakanth Viyaskanth",t:"-",r:"BOWL",base:7.5,bat:10,bwl:70,fld:60,nat:"IND"},
+  {id:"p321",n:"Rishad Hossain",t:"-",r:"BOWL",base:7.5,bat:14,bwl:74,fld:62,nat:"BAN"},
+  {id:"p322",n:"Zahir Khan",t:"-",r:"BOWL",base:7.5,bat:10,bwl:72,fld:60,nat:"AFG"},
+  {id:"p323",n:"Naveen-ul-Haq",t:"-",r:"BOWL",base:20,bat:14,bwl:78,fld:66,nat:"AFG"},
+  {id:"p324",n:"Shivam Mavi",t:"-",r:"BOWL",base:7.5,bat:16,bwl:74,fld:64,nat:"IND"},
+  {id:"p325",n:"Navdeep Saini",t:"-",r:"BOWL",base:7.5,bat:14,bwl:74,fld:64,nat:"IND"},
+  {id:"p326",n:"Chetan Sakariya",t:"-",r:"BOWL",base:7.5,bat:12,bwl:72,fld:62,nat:"IND"},
+  {id:"p327",n:"Akash Deep",t:"LSG",r:"BOWL",base:10,bat:14,bwl:74,fld:64,nat:"IND"},
+  {id:"p328",n:"Bhuvneshwar Kumar",t:"RCB",r:"BOWL",base:20,bat:28,bwl:84,fld:74,nat:"IND"},
+  {id:"p329",n:"Deepak Hooda",t:"CSK",r:"AR",base:7.5,bat:72,bwl:50,fld:70,nat:"IND"},
+  {id:"p330",n:"Keshav Maharaj",t:"-",r:"BOWL",base:7.5,bat:18,bwl:76,fld:66,nat:"SA"},
+  {id:"p331",n:"Akeal Hosein",t:"-",r:"BOWL",base:15,bat:20,bwl:76,fld:66,nat:"WI"},
+  {id:"p332",n:"Jeffrey Vandersay",t:"-",r:"BOWL",base:7.5,bat:14,bwl:72,fld:62,nat:"SL"},
+  {id:"p333",n:"Tanveer Sangha",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"AUS"},
+  {id:"p334",n:"Nqabayomzi Peter",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"SA"},
+  {id:"p335",n:"Luke Wood",t:"-",r:"BOWL",base:7.5,bat:20,bwl:72,fld:62,nat:"ENG"},
+  {id:"p336",n:"Josh Little",t:"-",r:"BOWL",base:7.5,bat:14,bwl:72,fld:62,nat:"IRE"},
+  {id:"p337",n:"Obed McCoy",t:"-",r:"BOWL",base:12.5,bat:14,bwl:74,fld:62,nat:"WI"},
+  {id:"p338",n:"Lance Morris",t:"-",r:"BOWL",base:12.5,bat:12,bwl:74,fld:62,nat:"AUS"},
+  {id:"p339",n:"Ben Dwarshuis",t:"-",r:"BOWL",base:7.5,bat:14,bwl:70,fld:62,nat:"AUS"},
+  {id:"p340",n:"Olly Stone",t:"-",r:"BOWL",base:7.5,bat:14,bwl:70,fld:62,nat:"ENG"},
+  {id:"p341",n:"Dilshan Madushanka",t:"-",r:"BOWL",base:7.5,bat:12,bwl:72,fld:62,nat:"SL"},
+  {id:"p342",n:"Lahiru Kumara",t:"-",r:"BOWL",base:7.5,bat:12,bwl:72,fld:60,nat:"SL"},
+  {id:"p343",n:"Richard Ngarava",t:"-",r:"BOWL",base:7.5,bat:10,bwl:70,fld:60,nat:"ZIM"},
+  {id:"p344",n:"Taskin Ahmed",t:"-",r:"BOWL",base:10,bat:14,bwl:74,fld:62,nat:"BAN"},
+  {id:"p345",n:"Tanzim Hasan Sakib",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"BAN"},
+  {id:"p346",n:"Shoriful Islam",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"BAN"},
+  {id:"p347",n:"Ben Sears",t:"-",r:"BOWL",base:10,bat:14,bwl:72,fld:62,nat:"NZ"},
+  {id:"p348",n:"Ottneil Baartman",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"SA"},
+  {id:"p349",n:"Daryn Dupavillon",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"SA"},
+  {id:"p350",n:"Wayne Parnell",t:"-",r:"BOWL",base:10,bat:20,bwl:72,fld:62,nat:"SA"},
+  {id:"p351",n:"Andrew Tye",t:"-",r:"BOWL",base:7.5,bat:16,bwl:70,fld:62,nat:"AUS"},
+  {id:"p352",n:"Richard Gleeson",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"ENG"},
+  {id:"p353",n:"Blessing Muzarabani",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:58,nat:"ZIM"},
+  {id:"p354",n:"Alzarri Joseph",t:"-",r:"BOWL",base:20,bat:18,bwl:78,fld:66,nat:"WI"},
+  {id:"p355",n:"David Payne",t:"-",r:"BOWL",base:10,bat:14,bwl:70,fld:60,nat:"ENG"},
+  {id:"p356",n:"John Turner",t:"-",r:"BOWL",base:15,bat:14,bwl:74,fld:62,nat:"ENG"},
+  {id:"p357",n:"Hasan Mahmud",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"BAN"},
+  {id:"p358",n:"Nahid Rana",t:"-",r:"BOWL",base:7.5,bat:12,bwl:70,fld:60,nat:"BAN"},
+  {id:"p359",n:"Musaif Ajaz",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:54,nat:"IND"},
+  {id:"p360",n:"Krishnappa Gowtham",t:"-",r:"AR",base:10,bat:54,bwl:68,fld:62,nat:"IND"},
+  {id:"p361",n:"Gulbadin Naib",t:"-",r:"AR",base:10,bat:60,bwl:68,fld:62,nat:"AFG"},
+  {id:"p362",n:"Zakary Foulkes",t:"-",r:"AR",base:7.5,bat:50,bwl:66,fld:60,nat:"AUS"},
+  {id:"p363",n:"Dushan Hemantha",t:"-",r:"AR",base:7.5,bat:50,bwl:66,fld:60,nat:"SL"},
+  {id:"p364",n:"Wiaan Mulder",t:"-",r:"AR",base:7.5,bat:58,bwl:66,fld:62,nat:"SA"},
+  {id:"p365",n:"Dwaine Pretorius",t:"-",r:"AR",base:7.5,bat:58,bwl:66,fld:62,nat:"SA"},
+  {id:"p366",n:"Dasun Shanaka",t:"-",r:"AR",base:7.5,bat:62,bwl:62,fld:62,nat:"SL"},
+  {id:"p367",n:"Dan Mousley",t:"-",r:"AR",base:7.5,bat:60,bwl:60,fld:60,nat:"ENG"},
+  {id:"p368",n:"Gudakesh Motie",t:"-",r:"AR",base:7.5,bat:36,bwl:72,fld:62,nat:"WI"},
+  {id:"p369",n:"Dunith Wellalage",t:"-",r:"AR",base:7.5,bat:50,bwl:70,fld:62,nat:"SL"},
+  {id:"p370",n:"Charith Asalanka",t:"-",r:"AR",base:7.5,bat:66,bwl:44,fld:64,nat:"SL"},
+  {id:"p371",n:"Daniel Sams",t:"-",r:"AR",base:15,bat:60,bwl:70,fld:64,nat:"AUS"},
+  {id:"p372",n:"Will Sutherland",t:"-",r:"AR",base:7.5,bat:56,bwl:64,fld:60,nat:"AUS"},
+  {id:"p373",n:"Michael Neser",t:"-",r:"AR",base:7.5,bat:54,bwl:64,fld:60,nat:"AUS"},
+  {id:"p374",n:"Hilton Cartwright",t:"-",r:"AR",base:7.5,bat:60,bwl:60,fld:60,nat:"AUS"},
+  {id:"p375",n:"Odean Smith",t:"-",r:"AR",base:7.5,bat:58,bwl:62,fld:58,nat:"WI"},
+  {id:"p376",n:"Patrick Kruger",t:"-",r:"AR",base:7.5,bat:52,bwl:62,fld:58,nat:"SA"},
+  {id:"p377",n:"Corbin Bosch",t:"-",r:"AR",base:3,bat:44,bwl:56,fld:52,nat:"SA"},
+  {id:"p378",n:"Nangeyalia Kharote",t:"-",r:"AR",base:7.5,bat:42,bwl:60,fld:52,nat:"AFG"},
+  {id:"p379",n:"Karim Janat",t:"GT",r:"AR",base:7.5,bat:60,bwl:66,fld:64,nat:"AFG"},
+  {id:"p380",n:"Mahedi Hasan",t:"-",r:"AR",base:7.5,bat:48,bwl:68,fld:60,nat:"BAN"},
+  {id:"p381",n:"Saurav Chauhan",t:"-",r:"BAT",base:3,bat:56,bwl:5,fld:58,nat:"IND"},
+  {id:"p382",n:"LR Chethan",t:"-",r:"BAT",base:3,bat:54,bwl:5,fld:60,nat:"IND"},
+  {id:"p383",n:"Urvil Patel",t:"-",r:"BAT",base:3,bat:60,bwl:5,fld:62,nat:"IND"},
+  {id:"p384",n:"Satyanarayana Raju",t:"MI",r:"BOWL",base:3,bat:10,bwl:62,fld:56,nat:"IND"},
+  {id:"p385",n:"Ashwani Kumar",t:"MI",r:"BOWL",base:3,bat:10,bwl:62,fld:56,nat:"IND"},
+  {id:"p386",n:"Kartik Tyagi",t:"-",r:"BOWL",base:3,bat:10,bwl:64,fld:56,nat:"IND"},
+  {id:"p387",n:"Sakib Hussain",t:"-",r:"BOWL",base:3,bat:10,bwl:62,fld:56,nat:"IND"},
+  {id:"p388",n:"Vidwath Kaverappa",t:"-",r:"BOWL",base:3,bat:10,bwl:62,fld:56,nat:"IND"},
+  {id:"p389",n:"Rajan Kumar",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p390",n:"Sushant Mishra",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p391",n:"Prince Choudhary",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p392",n:"Himanshu Sharma",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p393",n:"Prashant Solanki",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p394",n:"Basil Thampi",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p395",n:"Vishal Godara",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p396",n:"Prayas Ray Barman",t:"-",r:"BAT",base:3,bat:56,bwl:5,fld:58,nat:"IND"},
+  {id:"p397",n:"Abhimanyu Easwaran",t:"-",r:"BAT",base:3,bat:60,bwl:5,fld:62,nat:"IND"},
+  {id:"p398",n:"Narayan Jagadeesan",t:"-",r:"BAT",base:3,bat:58,bwl:5,fld:70,nat:"IND"},
+  {id:"p399",n:"Aryaman Singh",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:50,nat:"IND"},
+  {id:"p400",n:"Bipin Saurabh",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:50,nat:"IND"},
+  // Additional players to reach 500
+  {id:"p401",n:"Prithviraj Yarra",t:"-",r:"AR",base:3,bat:46,bwl:58,fld:54,nat:"IND"},
+  {id:"p402",n:"Anuj Rawat",t:"GT",r:"BAT",base:3,bat:64,bwl:5,fld:68,nat:"IND"},
+  {id:"p403",n:"Kartik Chadha",t:"-",r:"AR",base:3,bat:44,bwl:56,fld:52,nat:"IND"},
+  {id:"p404",n:"Writtick Chatterjee",t:"-",r:"AR",base:3,bat:42,bwl:54,fld:50,nat:"IND"},
+  {id:"p405",n:"Rajneesh Gurbani",t:"-",r:"AR",base:3,bat:42,bwl:56,fld:52,nat:"IND"},
+  {id:"p406",n:"Lalit Yadav",t:"-",r:"AR",base:3,bat:52,bwl:56,fld:54,nat:"IND"},
+  {id:"p407",n:"Suyash Prabhudessai",t:"-",r:"AR",base:3,bat:54,bwl:52,fld:54,nat:"IND"},
+  {id:"p408",n:"Sanvir Singh",t:"-",r:"AR",base:3,bat:50,bwl:54,fld:52,nat:"IND"},
+  {id:"p409",n:"Prerak Mankad",t:"-",r:"AR",base:3,bat:48,bwl:58,fld:52,nat:"IND"},
+  {id:"p410",n:"Vicky Ostwal",t:"-",r:"AR",base:3,bat:40,bwl:62,fld:52,nat:"IND"},
+  {id:"p411",n:"Shivalik Sharma",t:"-",r:"AR",base:3,bat:42,bwl:58,fld:50,nat:"IND"},
+  {id:"p412",n:"Shivam Singh",t:"-",r:"AR",base:3,bat:50,bwl:52,fld:52,nat:"IND"},
+  {id:"p413",n:"Utkarsh Singh",t:"-",r:"AR",base:3,bat:48,bwl:54,fld:52,nat:"IND"},
+  {id:"p414",n:"Rishi Dhawan",t:"-",r:"AR",base:3,bat:54,bwl:58,fld:54,nat:"IND"},
+  {id:"p415",n:"Tanush Kotian",t:"-",r:"AR",base:3,bat:46,bwl:60,fld:52,nat:"IND"},
+  {id:"p416",n:"Shams Mulani",t:"-",r:"AR",base:3,bat:44,bwl:60,fld:50,nat:"IND"},
+  {id:"p417",n:"Hrithik Shokeen",t:"-",r:"AR",base:3,bat:46,bwl:58,fld:52,nat:"IND"},
+  {id:"p418",n:"Atharv Ankolekar",t:"-",r:"AR",base:3,bat:44,bwl:58,fld:50,nat:"IND"},
+  {id:"p419",n:"Mayank Rawat",t:"-",r:"AR",base:3,bat:50,bwl:52,fld:52,nat:"IND"},
+  {id:"p420",n:"Vivrant Sharma",t:"-",r:"AR",base:3,bat:52,bwl:50,fld:52,nat:"IND"},
+  {id:"p421",n:"Saransh Jain",t:"-",r:"AR",base:3,bat:42,bwl:56,fld:50,nat:"IND"},
+  {id:"p422",n:"Ripal Patel",t:"-",r:"AR",base:3,bat:48,bwl:52,fld:50,nat:"IND"},
+  {id:"p423",n:"Shubhang Hegde",t:"-",r:"AR",base:3,bat:46,bwl:54,fld:50,nat:"IND"},
+  {id:"p424",n:"Umang Kumar",t:"-",r:"AR",base:3,bat:42,bwl:56,fld:50,nat:"IND"},
+  {id:"p425",n:"Prateek Yadav",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:54,nat:"IND"},
+  {id:"p426",n:"Kaushik Maity",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p427",n:"Rituraj Sharma",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p428",n:"Abhijeet Tomar",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:54,nat:"IND"},
+  {id:"p429",n:"Sarthak Ranjan",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p430",n:"Sudip Kumar Gharami",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:54,nat:"IND"},
+  {id:"p431",n:"Tushar Raheja",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p432",n:"Shashwat Rawat",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p433",n:"Ayush Mhatre",t:"-",r:"BAT",base:3,bat:56,bwl:5,fld:56,nat:"IND"},
+  {id:"p434",n:"Salman Nizar",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p435",n:"Aniket Verma",t:"SRH",r:"BAT",base:3,bat:54,bwl:5,fld:56,nat:"IND"},
+  {id:"p436",n:"Sumeet Verma",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:52,nat:"IND"},
+  {id:"p437",n:"Akshat Raghuwanshi",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:52,nat:"IND"},
+  {id:"p438",n:"Manan Vohra",t:"-",r:"BAT",base:3,bat:58,bwl:5,fld:56,nat:"IND"},
+  {id:"p439",n:"Priyam Garg",t:"-",r:"BAT",base:3,bat:56,bwl:5,fld:58,nat:"IND"},
+  {id:"p440",n:"Apoorv Wankhade",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:54,nat:"IND"},
+  {id:"p441",n:"Ayush Pandey",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:52,nat:"IND"},
+  {id:"p442",n:"Rohan Kunnummal",t:"-",r:"BAT",base:3,bat:54,bwl:5,fld:54,nat:"IND"},
+  {id:"p443",n:"Joshua Brown",t:"-",r:"BAT",base:3,bat:54,bwl:5,fld:56,nat:"AUS"},
+  {id:"p444",n:"Oliver Davies",t:"-",r:"BAT",base:3,bat:56,bwl:10,fld:56,nat:"AUS"},
+  {id:"p445",n:"Atharva Kale",t:"-",r:"BAT",base:3,bat:52,bwl:5,fld:52,nat:"IND"},
+  {id:"p446",n:"Abhishek Nair",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:52,nat:"IND"},
+  {id:"p447",n:"Vishwanath Singh",t:"-",r:"BAT",base:3,bat:50,bwl:5,fld:50,nat:"IND"},
+  {id:"p448",n:"Aaqib Khan",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p449",n:"Ankit Rajpoot",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p450",n:"Divesh Sharma",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p451",n:"Naman Tiwari",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p452",n:"Kunal Singh Chibb",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p453",n:"Deepak Devadiga",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p454",n:"Ramesh Prasad",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p455",n:"Shivam Shukla",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p456",n:"Tejpreet Singh",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p457",n:"Vasu Vats",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p458",n:"Saumy Pandey",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p459",n:"Vineet Panwar",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p460",n:"Kuldip Yadav",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p461",n:"Ishan Porel",t:"-",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p462",n:"Abhilash Shetty",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p463",n:"Akash Singh",t:"LSG",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p464",n:"Prince Yadav",t:"LSG",r:"BOWL",base:3,bat:10,bwl:60,fld:54,nat:"IND"},
+  {id:"p465",n:"Emanjot Singh Chahal",t:"-",r:"AR",base:3,bat:44,bwl:56,fld:50,nat:"IND"},
+  {id:"p466",n:"Lone Nasir",t:"-",r:"AR",base:3,bat:42,bwl:54,fld:50,nat:"IND"},
+  {id:"p467",n:"Brandon McMullen",t:"-",r:"AR",base:3,bat:46,bwl:52,fld:50,nat:"SCO"},
+  {id:"p468",n:"Sudhesan Midhun",t:"-",r:"AR",base:3,bat:40,bwl:56,fld:50,nat:"IND"},
+  {id:"p469",n:"Mahesh Pithiya",t:"-",r:"AR",base:3,bat:40,bwl:54,fld:48,nat:"IND"},
+  {id:"p470",n:"Atit Sheth",t:"-",r:"AR",base:3,bat:40,bwl:54,fld:48,nat:"IND"},
+  {id:"p471",n:"Jonty Sidhu",t:"-",r:"AR",base:3,bat:42,bwl:52,fld:50,nat:"IND"},
+  {id:"p472",n:"Mohit Avasthi",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p473",n:"Pankaj Jaswal",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p474",n:"Vijay Kumar",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p475",n:"Ashok Sharma",t:"RR",r:"BOWL",base:3,bat:10,bwl:60,fld:52,nat:"IND"},
+  {id:"p476",n:"Mujtaba Yousuf",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"IND"},
+  {id:"p477",n:"Aaradhya Shukla",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p478",n:"Raghav Goyal",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p479",n:"Jagadeesha Suchith",t:"-",r:"BOWL",base:3,bat:12,bwl:58,fld:52,nat:"IND"},
+  {id:"p480",n:"Roshan Waghsare",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p481",n:"Bailapudi Yeswanth",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p482",n:"Samarth Nagaraj",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p483",n:"Dumindu Sewmina",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"SL"},
+  {id:"p484",n:"Pradyuman Singh",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+  {id:"p485",n:"Saurabh Netravalkar",t:"-",r:"BOWL",base:3,bat:10,bwl:58,fld:52,nat:"USA"},
+  {id:"p486",n:"Sohraab Dhaliwal",t:"-",r:"AR",base:3,bat:44,bwl:54,fld:50,nat:"IND"},
+  {id:"p487",n:"Harsh Dubey",t:"-",r:"AR",base:3,bat:42,bwl:54,fld:50,nat:"IND"},
+  {id:"p488",n:"Raj Limbani",t:"-",r:"AR",base:3,bat:40,bwl:54,fld:48,nat:"IND"},
+  {id:"p489",n:"Ninad Rathva",t:"-",r:"AR",base:3,bat:40,bwl:52,fld:48,nat:"IND"},
+  {id:"p490",n:"Pratham Singh",t:"-",r:"AR",base:3,bat:42,bwl:52,fld:48,nat:"IND"},
+  {id:"p491",n:"Sairaj Patil",t:"-",r:"AR",base:3,bat:42,bwl:52,fld:48,nat:"IND"},
+  {id:"p492",n:"Uday Saharan",t:"-",r:"AR",base:3,bat:44,bwl:50,fld:50,nat:"IND"},
+  {id:"p493",n:"Benny Howell",t:"-",r:"AR",base:3,bat:50,bwl:54,fld:52,nat:"ENG"},
+  {id:"p494",n:"Duan Jansen",t:"-",r:"AR",base:3,bat:46,bwl:58,fld:52,nat:"SA"},
+  {id:"p495",n:"Rohan Rana",t:"-",r:"AR",base:3,bat:44,bwl:52,fld:50,nat:"IND"},
+  {id:"p496",n:"Gaurav Gambhir",t:"-",r:"AR",base:3,bat:46,bwl:52,fld:50,nat:"IND"},
+  {id:"p497",n:"Tejasvi Jaiswal",t:"-",r:"AR",base:3,bat:50,bwl:50,fld:52,nat:"IND"},
+  {id:"p498",n:"Kamal Tripathi",t:"-",r:"AR",base:3,bat:42,bwl:52,fld:48,nat:"IND"},
+  {id:"p499",n:"Tripuresh Singh",t:"-",r:"AR",base:3,bat:42,bwl:50,fld:48,nat:"IND"},
+  {id:"p500",n:"Yuvraj Chudasama",t:"-",r:"BOWL",base:3,bat:10,bwl:56,fld:50,nat:"IND"},
+];
+
+// ─── IPL TEAM META ──────────────────────────────────────
+const TEAMS = {
+  MI:  {name:"Mumbai Indians",      color:"#005DA0",accent:"#D4AF37"},
+  CSK: {name:"Chennai Super Kings", color:"#F9CD05",accent:"#003494"},
+  RCB: {name:"Royal Challengers Bengaluru", color:"#EC1C24",accent:"#D4AF37"},
+  KKR: {name:"Kolkata Knight Riders",color:"#3B215E",accent:"#D4AF37"},
+  DC:  {name:"Delhi Capitals",      color:"#0078BC",accent:"#EF1B23"},
+  SRH: {name:"Sunrisers Hyderabad", color:"#F26522",accent:"#000"},
+  RR:  {name:"Rajasthan Royals",    color:"#EA1A8C",accent:"#254AA5"},
+  GT:  {name:"Gujarat Titans",      color:"#1DA462",accent:"#1B2133"},
+  LSG: {name:"Lucknow Super Giants",color:"#A72056",accent:"#00AFCA"},
+  PBKS:{name:"Punjab Kings",        color:"#ED1B24",accent:"#D4AF37"},
+};
+
+// ─── STATE ──────────────────────────────────────────────
+let ME = {uid: null, name:"", teamId:"", isHost: false, roomId:""};
+let unsubFns = [];
+let countdownInterval = null;
+
+const shuffle = a => {for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtCr = v => v>=1?`₹${parseFloat(v).toFixed(2)}Cr`:`₹${Math.round(v*100)}L`;
+const roleIcon = r => ({BAT:"🏏",AR:"⚡",WK:"🧤",BOWL:"🎳"})[r]||"🏏";
+const roleColor = r => ({BAT:"#3b82f6",AR:"#00FF41",WK:"#a855f7",BOWL:"#ef4444"})[r]||"#9ca3af";
+const roleLbl = r => ({BAT:"Batsman",AR:"All-Rounder",WK:"WK-Batter",BOWL:"Bowler"})[r]||r;
+const $ = id => document.getElementById(id);
+const show = id => {$('screen-'+id)?.classList.remove('hidden')};
+const hideAll = () => document.querySelectorAll('[id^="screen-"]').forEach(s=>s.classList.add('hidden'));
+const genUid = () => Math.random().toString(36).substr(2,9);
+const genRoom = () => Math.random().toString(36).substr(2,4).toUpperCase();
+
+function toast(msg, type="info"){
+  const el=$('toast'); if(!el)return;
+  const colors={success:"rgba(0,255,65,.15)",error:"rgba(195,0,44,.15)",info:"rgba(59,130,246,.15)"};
+  const bc={success:"rgba(0,255,65,.4)",error:"rgba(195,0,44,.4)",info:"rgba(59,130,246,.4)"};
+  el.style.background=colors[type]; el.style.borderColor=bc[type];
+  el.querySelector('.tm').textContent=msg;
+  el.style.opacity="1"; el.style.transform="translateX(-50%) translateY(0)";
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>{el.style.opacity="0";el.style.transform="translateX(-50%) translateY(20px)"},3500);
+}
+
+// ─── INIT ROOM ──────────────────────────────────────────
+async function createRoom(){
+  const name = $('inp-name-create').value.trim();
+  const teamId = $('sel-team-create').value;
+  if(!name){toast("Enter your name","error");return}
+  const uid = genUid();
+  const roomId = genRoom();
+  ME = {uid, name, teamId, isHost:true, roomId};
+
+  const shuffled = shuffle([...ALL_PLAYERS]).map((p,i)=>({...p,_order:i}));
+  const players = {};
+  shuffled.forEach(p=>players[p.id]=p);
+
+  const teams = {};
+  Object.keys(TEAMS).forEach(k=>teams[k]={
+    ...TEAMS[k], id:k, budget:120, spent:0, squad:[], xi:[], pts:0,w:0,l:0,played:0,nrr:0
+  });
+
+  await set(ref(db,`rooms/${roomId}`),{
+    meta:{roomId,host:uid,createdAt:serverTimestamp(),phase:"lobby",paused:false},
+    players, teams,
+    members:{[uid]:{uid,name,teamId,isHost:true,online:true,joinedAt:serverTimestamp()}},
+    auction:{currentIdx:0,currentBid:0,currentBidTeam:"",timerEnd:0,active:false,paused:false,playerOrder:shuffled.map(p=>p.id)},
+    chat:{}
+  });
+
+  const memRef = ref(db,`rooms/${roomId}/members/${uid}`);
+  onDisconnect(memRef).update({online:false});
+
+  joinRoom(roomId);
+}
+
+async function joinRoomByCode(){
+  const code = $('inp-room-code').value.trim().toUpperCase();
+  const name = $('inp-name-join').value.trim();
+  const teamId = $('sel-team-join').value;
+  if(!code||!name){toast("Fill all fields","error");return}
+
+  const snap = await get(ref(db,`rooms/${code}`));
+  if(!snap.exists()){toast("Room not found","error");return}
+
+  const uid = genUid();
+  ME = {uid,name,teamId,isHost:false,roomId:code};
+
+  await update(ref(db,`rooms/${code}/members/${uid}`),{uid,name,teamId,isHost:false,online:true,joinedAt:serverTimestamp()});
+  const memRef = ref(db,`rooms/${code}/members/${uid}`);
+  onDisconnect(memRef).update({online:false});
+
+  joinRoom(code);
+}
+
+function joinRoom(roomId){
+  ME.roomId = roomId;
+  unsubFns.forEach(f=>f());
+  unsubFns = [];
+  hideAll(); show("room");
+  $('room-code-display').textContent = roomId;
+  $('share-link').textContent = window.location.href.split('?')[0]+'?room='+roomId;
+
+  // Listen to room
+  const unsub1 = onValue(ref(db,`rooms/${roomId}/meta`), snap=>{
+    if(!snap.exists()) return;
+    const meta = snap.val();
+    renderRoomMeta(meta);
+  });
+  const unsub2 = onValue(ref(db,`rooms/${roomId}/members`), snap=>{
+    if(!snap.exists()) return;
+    renderMembers(snap.val());
+  });
+  const unsub3 = onValue(ref(db,`rooms/${roomId}/auction`), snap=>{
+    if(!snap.exists()) return;
+    handleAuctionState(snap.val());
+  });
+  const unsub4 = onValue(ref(db,`rooms/${roomId}/chat`), snap=>{
+    if(!snap.exists()) return;
+    renderChat(snap.val());
+  });
+  const unsub5 = onValue(ref(db,`rooms/${roomId}/teams`), snap=>{
+    if(!snap.exists()) return;
+    renderTeamBudgets(snap.val());
+  });
+  const unsub6 = onValue(ref(db,`rooms/${roomId}/match`), snap=>{
+    if(!snap.exists()) return;
+    handleMatchState(snap.val());
+  });
+
+  unsubFns = [unsub1,unsub2,unsub3,unsub4,unsub5,unsub6];
+  toast(`Joined room ${roomId}`,"success");
+}
+
+function renderRoomMeta(meta){
+  const phaseEl = $('room-phase');
+  if(phaseEl) phaseEl.textContent = meta.phase?.toUpperCase()||"LOBBY";
+  const hostBtns = document.querySelectorAll('.host-only');
+  hostBtns.forEach(b=>b.style.display=ME.isHost?'flex':'none');
+  if(meta.phase==='auction') { show("room"); renderAuctionPanel(); }
+  if(meta.phase==='match') show("room");
+}
+
+function renderMembers(members){
+  const el = $('members-list'); if(!el) return;
+  el.innerHTML = Object.values(members).map(m=>`
+    <div class="flex items-center gap-3 p-3 rounded-xl" style="background:rgba(30,36,46,.8);border:1px solid ${m.teamId&&TEAMS[m.teamId]?TEAMS[m.teamId].color+'44':'rgba(255,255,255,.1)'}">
+      <div class="w-9 h-9 rounded-full flex items-center justify-center font-black text-sm" style="background:${m.teamId&&TEAMS[m.teamId]?TEAMS[m.teamId].color:'#374151'}">${(m.name||'?')[0].toUpperCase()}</div>
+      <div class="flex-1">
+        <p class="font-bold text-white text-sm" style="font-family:Lexend">${m.name||'Unknown'}</p>
+        <p class="text-xs text-neutral-400">${m.teamId&&TEAMS[m.teamId]?TEAMS[m.teamId].name:'No team'} ${m.isHost?'· 👑 Host':''}</p>
+      </div>
+      <div class="w-2 h-2 rounded-full" style="background:${m.online?'#00FF41':'#6b7280'}"></div>
+    </div>`).join('');
+}
+
+function renderTeamBudgets(teams){
+  const el = $('ticker-scroll'); if(!el) return;
+  const html = Object.values(teams).map(t=>`
+    <div class="flex-shrink-0 px-4 py-2 border-l-4" style="background:rgba(30,36,46,.8);border-color:${t.color}">
+      <p class="text-xs font-black" style="color:${t.color};font-family:Lexend">${t.id}</p>
+      <p class="text-sm font-bold" style="color:${t.color};font-family:Lexend">${fmtCr(t.budget)} | ${(t.squad||[]).length} players</p>
+    </div>`).join('');
+  el.innerHTML = html+html;
+}
+
+// ─── AUCTION ────────────────────────────────────────────
+let auctionTimerLocal = null;
+
+async function startAuction(){
+  if(!ME.isHost){toast("Only host can start auction","error");return}
+  await update(ref(db,`rooms/${ME.roomId}/meta`),{phase:"auction"});
+  await update(ref(db,`rooms/${ME.roomId}/auction`),{active:true,paused:false,currentIdx:0,currentBid:0,currentBidTeam:"",timerEnd:Date.now()+30000});
+}
+
+async function pauseAuction(){
+  if(!ME.isHost)return;
+  const snap = await get(ref(db,`rooms/${ME.roomId}/auction`));
+  const auc = snap.val();
+  const paused = !auc.paused;
+  await update(ref(db,`rooms/${ME.roomId}/auction`),{paused, timerEnd: paused ? 0 : Date.now()+30000});
+  toast(paused?"Auction paused":"Auction resumed", "info");
+}
+
+async function endAuction(){
+  if(!ME.isHost)return;
+  if(!confirm("End auction now? Unsold players will not be assigned."))return;
+  clearInterval(auctionTimerLocal);
+  await update(ref(db,`rooms/${ME.roomId}/auction`),{active:false,paused:false});
+  await update(ref(db,`rooms/${ME.roomId}/meta`),{phase:"lobby"});
+  toast("Auction ended","success");
+}
+
+function handleAuctionState(auc){
+  if(!auc||!auc.active) return;
+  renderAuctionPanel();
+  syncAuctionTimer(auc);
+}
+
+function renderAuctionPanel(){
+  const el = $('auction-panel'); if(!el) return;
+  el.classList.remove('hidden');
+
+  get(ref(db,`rooms/${ME.roomId}/auction`)).then(snap=>{
+    const auc = snap.val(); if(!auc)return;
+    const order = auc.playerOrder||[];
+    const teams_snap = get(ref(db,`rooms/${ME.roomId}/teams`));
+    teams_snap.then(tSnap=>{
+      const teams = tSnap.val()||{};
+      const soldIds = Object.values(teams).flatMap(t=>t.squad||[]);
+      const unsoldOrder = order.filter(id=>!soldIds.includes(id));
+      const pidx = auc.currentIdx||0;
+      const pid = unsoldOrder[pidx];
+      const player = ALL_PLAYERS.find(p=>p.id===pid);
+      if(!player){
+        const doneEl=$('auc-done-msg');
+        if(doneEl)doneEl.classList.remove('hidden');
+        return;
+      }
+
+      const prevTeam = player.t&&player.t!=='-'?TEAMS[player.t]:null;
+      $('auc-player-name').textContent = player.n;
+      $('auc-player-role').textContent = roleLbl(player.r);
+      $('auc-player-icon').textContent = roleIcon(player.r);
+      $('auc-player-nat').textContent = player.nat||'';
+      $('auc-player-bat').textContent = player.bat;
+      $('auc-player-bowl').textContent = player.bwl;
+      $('auc-player-field').textContent = player.fld;
+      $('auc-player-base').textContent = fmtCr(player.base);
+      $('auc-player-idx').textContent = `${pidx+1} / ${unsoldOrder.length}`;
+
+      const ptEl=$('auc-prev-team');
+      if(ptEl)ptEl.innerHTML=prevTeam?`<span class="px-2 py-0.5 rounded text-xs font-black" style="background:${prevTeam.color}22;color:${prevTeam.color};border:1px solid ${prevTeam.color}44;font-family:Lexend">${prevTeam.name}</span>`:'';
+
+      const roleEl=$('auc-role-badge');
+      if(roleEl){roleEl.textContent=roleLbl(player.r);roleEl.style.background=roleColor(player.r)+'22';roleEl.style.color=roleColor(player.r);roleEl.style.border=`1px solid ${roleColor(player.r)}44`}
+
+      const bidEl=$('auc-current-bid');
+      if(bidEl)bidEl.textContent=auc.currentBid>0?fmtCr(auc.currentBid):fmtCr(player.base)+' (base)';
+      const leadEl=$('auc-leading');
+      if(leadEl)leadEl.textContent=auc.currentBidTeam?TEAMS[auc.currentBidTeam]?.name||auc.currentBidTeam:'— Opening Bid —';
+
+      const pauseBtn=$('btn-pause');
+      if(pauseBtn)pauseBtn.textContent=auc.paused?'▶ RESUME':'⏸ PAUSE';
+
+      // My team budget
+      const myT = teams[ME.teamId]||{};
+      const mbEl=$('auc-my-budget');
+      if(mbEl)mbEl.textContent=fmtCr(myT.budget||0);
+      const msEl=$('auc-my-squad');
+      if(msEl)msEl.textContent=`${(myT.squad||[]).length}/25`;
+    });
+  });
+}
+
+function syncAuctionTimer(auc){
+  clearInterval(auctionTimerLocal);
+  if(auc.paused||!auc.timerEnd){
+    const tel=$('auc-timer'); if(tel)tel.textContent='--';
+    return;
+  }
+  const update_timer = ()=>{
+    const secs = Math.max(0, Math.ceil((auc.timerEnd - Date.now())/1000));
+    const tel=$('auc-timer');
+    if(tel){tel.textContent=secs;tel.style.color=secs<=5?'#ef4444':'#fff'}
+    const bar=$('auc-timer-bar');
+    if(bar)bar.style.width=`${Math.min(100,(secs/30)*100)}%`;
+    if(secs<=0){
+      clearInterval(auctionTimerLocal);
+      // Only host resolves
+      if(ME.isHost) resolveCurrentBid();
+    }
+  };
+  update_timer();
+  auctionTimerLocal = setInterval(update_timer, 500);
+}
+
+async function placeBid(incr){
+  const snap = await get(ref(db,`rooms/${ME.roomId}/auction`));
+  const auc = snap.val(); if(!auc||!auc.active||auc.paused)return;
+  const tSnap = await get(ref(db,`rooms/${ME.roomId}/teams/${ME.teamId}`));
+  const myTeam = tSnap.val()||{};
+  const newBid = parseFloat((parseFloat(auc.currentBid||0)+parseFloat(incr)).toFixed(2));
+  if(newBid>(myTeam.budget||0)){toast("Insufficient budget!","error");return}
+  await update(ref(db,`rooms/${ME.roomId}/auction`),{
+    currentBid: newBid, currentBidTeam: ME.teamId,
+    timerEnd: Date.now()+20000
+  });
+  await push(ref(db,`rooms/${ME.roomId}/chat`),{
+    type:'bid', text:`${ME.name} (${ME.teamId}) bid ${fmtCr(newBid)}`, ts:Date.now(), teamId:ME.teamId
+  });
+}
+
+async function customBidAmt(){
+  const val = parseFloat($('inp-custom-bid')?.value||'0');
+  if(val>0) await placeBid(val);
+}
+
+async function resolveCurrentBid(){
+  if(!ME.isHost)return;
+  const snap = await get(ref(db,`rooms/${ME.roomId}/auction`));
+  const auc = snap.val(); if(!auc||!auc.active)return;
+  const order = auc.playerOrder||[];
+  const tSnap = await get(ref(db,`rooms/${ME.roomId}/teams`));
+  const teams = tSnap.val()||{};
+  const soldIds = Object.values(teams).flatMap(t=>t.squad||[]);
+  const unsoldOrder = order.filter(id=>!soldIds.includes(id));
+  const pidx = auc.currentIdx||0;
+  const pid = unsoldOrder[pidx];
+  const player = ALL_PLAYERS.find(p=>p.id===pid);
+
+  if(auc.currentBidTeam&&player){
+    const winTeam = teams[auc.currentBidTeam];
+    if(winTeam){
+      const newSquad = [...(winTeam.squad||[]),pid];
+      const newBudget = Math.max(0,(winTeam.budget||0)-auc.currentBid);
+      await update(ref(db,`rooms/${ME.roomId}/teams/${auc.currentBidTeam}`),{squad:newSquad,budget:newBudget,spent:(winTeam.spent||0)+auc.currentBid});
+      await push(ref(db,`rooms/${ME.roomId}/chat`),{type:'sold',text:`🔨 ${player.n} SOLD to ${TEAMS[auc.currentBidTeam]?.name} for ${fmtCr(auc.currentBid)}!`,ts:Date.now()});
+    }
+  } else if(player){
+    await push(ref(db,`rooms/${ME.roomId}/chat`),{type:'unsold',text:`❌ ${player.n} goes UNSOLD`,ts:Date.now()});
+  }
+
+  // Advance
+  const nextIdx = (auc.currentIdx||0)+1;
+  if(nextIdx>=unsoldOrder.length){
+    await update(ref(db,`rooms/${ME.roomId}/auction`),{active:false,currentBid:0,currentBidTeam:""});
+    await update(ref(db,`rooms/${ME.roomId}/meta`),{phase:"lobby"});
+    await push(ref(db,`rooms/${ME.roomId}/chat`),{type:'system',text:'🏆 AUCTION COMPLETE! All players sold.',ts:Date.now()});
+    return;
+  }
+  const nextUnsold = unsoldOrder.filter((_,i)=>i>=nextIdx);
+  const nextPlayer = ALL_PLAYERS.find(p=>p.id===nextUnsold[0]);
+  await update(ref(db,`rooms/${ME.roomId}/auction`),{
+    currentIdx:nextIdx, currentBid:nextPlayer?.base||0, currentBidTeam:"",
+    timerEnd: Date.now()+30000
+  });
+}
+
+// ─── CHAT ───────────────────────────────────────────────
+function renderChat(chatData){
+  const el=$('chat-feed'); if(!el)return;
+  const msgs = Object.values(chatData||{}).sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-30);
+  el.innerHTML = msgs.map(m=>{
+    const teamColor = m.teamId&&TEAMS[m.teamId]?TEAMS[m.teamId].color:'#9ca3af';
+    const isBid = m.type==='bid';
+    const isSold = m.type==='sold';
+    const isSystem = m.type==='system'||m.type==='unsold';
+    return `<div class="text-xs p-2 rounded" style="background:${isBid?teamColor+'12':isSold?'rgba(233,196,0,.1)':isSystem?'rgba(255,255,255,.04)':'transparent'};border-left:${isBid?'2px solid '+teamColor:isSold?'2px solid #e9c400':'none'}">
+      <span style="color:${isBid?teamColor:isSold?'#e9c400':'#9ca3af'}">${m.text}</span>
+    </div>`;
+  }).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+async function sendChat(){
+  const inp = $('inp-chat');
+  const msg = inp?.value?.trim();
+  if(!msg) return;
+  await push(ref(db,`rooms/${ME.roomId}/chat`),{type:'msg',text:`${ME.name}: ${msg}`,ts:Date.now(),teamId:ME.teamId});
+  if(inp) inp.value='';
+}
+
+// ─── MATCH (HAND CRICKET) ────────────────────────────────
+async function createMatch(homeId, awayId){
+  if(!ME.isHost)return;
+  const snap = await get(ref(db,`rooms/${ME.roomId}/teams`));
+  const teams = snap.val()||{};
+  const h = teams[homeId], a = teams[awayId];
+  if(!h||!a){toast("Teams not found","error");return}
+
+  await set(ref(db,`rooms/${ME.roomId}/match`),{
+    homeId, awayId,
+    innings:0, score:[0,0], wickets:[0,0], balls:[0,0],
+    target:null, phase:"pick", // pick|revealed|break|done
+    homePick:null, awayPick:null,
+    log:[], overBalls:[],
+    batsmanIdx:[2,2], strikerIdx:[0,0],
+    batters:[
+      [{name:getPlayerName(h.squad,0),r:0,b:0},{name:getPlayerName(h.squad,1),r:0,b:0}],
+      [{name:getPlayerName(a.squad,0),r:0,b:0},{name:getPlayerName(a.squad,1),r:0,b:0}]
+    ]
+  });
+  await update(ref(db,`rooms/${ME.roomId}/meta`),{phase:"match"});
+}
+
+function getPlayerName(squad, idx){
+  const id = (squad||[])[idx];
+  const p = ALL_PLAYERS.find(x=>x.id===id);
+  return p?.n||`Player ${idx+1}`;
+}
+
+function handleMatchState(match){
+  if(!match) return;
+  renderMatchUI(match);
+}
+
+function renderMatchUI(match){
+  const el=$('match-panel'); if(!el) return;
+  el.classList.remove('hidden');
+
+  const inn = match.innings||0;
+  const myTeamId = ME.teamId;
+  const homeId = match.homeId, awayId = match.awayId;
+  const battingId = inn===0?homeId:awayId;
+  const bowlingId = inn===0?awayId:homeId;
+  const amBatting = myTeamId===battingId;
+  const amBowling = myTeamId===bowlingId;
+  const myPick = amBatting?match.homePick:match.awayPick;
+  const oppPick = amBatting?match.awayPick:match.homePick;
+
+  // Score HUD
+  const el2=$('m-score-hud');
+  if(el2) el2.innerHTML=`
+    <div class="flex items-center justify-between gap-4 p-4 rounded-xl glass2">
+      <div class="text-center">
+        <p class="font-black text-sm" style="color:${TEAMS[battingId]?.color||'#fff'};font-family:Lexend">${TEAMS[battingId]?.name||battingId} <span class="text-xs text-neutral-400">BAT</span></p>
+        <p class="text-3xl font-black text-white" style="font-family:Lexend">${match.score[inn]}/${match.wickets[inn]}</p>
+        <p class="text-xs text-neon">${fmtOv(match.balls[inn])} OV</p>
+      </div>
+      ${match.target!=null?`<div class="text-center"><p class="text-xs text-gold font-bold" style="font-family:Lexend">TARGET ${match.target}</p><p class="text-xs text-neutral-400">NEED ${match.target-(match.score[1]||0)} from ${120-(match.balls[1]||0)} balls</p></div>`:'<div class="text-white font-black italic" style="font-family:Lexend;opacity:.4">VS</div>'}
+      <div class="text-center">
+        <p class="font-black text-sm" style="color:${TEAMS[bowlingId]?.color||'#fff'};font-family:Lexend">${TEAMS[bowlingId]?.name||bowlingId} <span class="text-xs text-neutral-400">BOWL</span></p>
+      </div>
+    </div>`;
+
+  // Over balls
+  const obEl=$('m-over-balls');
+  const ob = match.overBalls||[];
+  if(obEl) obEl.innerHTML=ob.map(b=>{
+    const c=b==='W'?'#ef4444':b==='6'?'#00FF41':b==='4'?'#3b82f6':'#9ca3af';
+    return `<div class="w-9 h-9 rounded-lg flex items-center justify-center font-black text-sm" style="background:${c}22;border:1px solid ${c}55;color:${c};font-family:Lexend">${b}</div>`;
+  }).join('');
+
+  // Phase UI
+  const pickEl=$('m-pick-area');
+  const revealEl=$('m-reveal-area');
+  const doneEl=$('m-done-area');
+
+  pickEl?.classList.add('hidden');
+  revealEl?.classList.add('hidden');
+  doneEl?.classList.add('hidden');
+
+  const involvesMe = myTeamId===homeId||myTeamId===awayId;
+
+  if(match.phase==='done'){
+    doneEl?.classList.remove('hidden');
+    const winner = match.winner;
+    const dEl=$('m-done-msg');
+    if(dEl) dEl.innerHTML=`<div class="text-center"><div class="text-5xl mb-3">${winner===myTeamId?'🏆':'😔'}</div>
+      <p class="text-3xl font-black text-white" style="font-family:Lexend">${TEAMS[winner]?.name||winner} WIN!</p>
+      <p class="text-neon font-bold mt-1">${match.margin||''}</p>
+      <div class="mt-4 text-sm text-neutral-400">${TEAMS[homeId]?.name}: ${match.homeScore} vs ${TEAMS[awayId]?.name}: ${match.awayScore}</div></div>`;
+  } else if(match.phase==='break'){
+    pickEl?.classList.remove('hidden');
+    const instrEl=$('m-pick-instr');
+    if(instrEl) instrEl.innerHTML=`<div class="text-center p-4 rounded-xl" style="background:rgba(233,196,0,.1);border:1px solid rgba(233,196,0,.3)"><p class="text-xl font-black text-gold" style="font-family:Lexend">INNINGS BREAK</p><p class="text-sm text-neutral-300 mt-1">Target: ${match.target} • ${TEAMS[inn===0?awayId:homeId]?.name||''} batting</p><button onclick="readyForNextInnings()" class="mt-3 bn px-6 py-2 rounded-xl font-bold lex">READY</button></div>`;
+  } else if(match.phase==='pick'){
+    pickEl?.classList.remove('hidden');
+    const instrEl=$('m-pick-instr');
+    const nums=$('m-num-picker');
+    if(!involvesMe){
+      if(instrEl) instrEl.innerHTML=`<p class="tag text-neutral-500 text-center">Spectating — waiting for picks...</p>`;
+      if(nums) nums.classList.add('hidden');
+    } else {
+      const iB = amBatting;
+      if(instrEl) instrEl.innerHTML=`<div class="text-center"><p class="font-bold text-sm mb-1" style="font-family:Lexend;color:${iB?'#00FF41':'#ef4444'}">${iB?'YOU ARE BATTING':'YOU ARE BOWLING'}</p><p class="tag text-neutral-400">${myPick!=null?'Pick submitted! Waiting for opponent...':'Pick a number (same = OUT!)'}</p></div>`;
+      if(nums){
+        nums.classList.remove('hidden');
+        nums.innerHTML=[0,1,2,3,4,6].map(n=>`
+          <div onclick="submitPick(${n})" class="hc-btn ${myPick===n?'hc-sel':''} ${n===0?'hc-out':''}" style="${myPick!=null&&myPick!==n?'opacity:.4;pointer-events:none':''}">
+            <span class="text-2xl font-black" style="font-family:Lexend;color:${n===0?'#ef4444':n===6?'#00FF41':n===4?'#3b82f6':'#dfe2eb'}">${n===0?'OUT':n}</span>
+            <span style="font-size:9px;font-family:Lexend;color:#6b7280">${['OUT RISK','SINGLE','TWO','THREE','FOUR','SIX!'][n===0?0:n===1?1:n===2?2:n===3?3:n===4?4:5]}</span>
+          </div>`).join('');
+      }
+    }
+  } else if(match.phase==='revealed'){
+    revealEl?.classList.remove('hidden');
+    const hPick = match.homePick, aPick = match.awayPick;
+    const myPk = myTeamId===homeId?hPick:aPick;
+    const oppPk = myTeamId===homeId?aPick:hPick;
+    const battingPick = inn===0?hPick:aPick;
+    const isOut = hPick===aPick;
+    const runs = isOut?0:battingPick;
+    const rEl=$('m-reveal-content');
+    if(rEl) rEl.innerHTML=`
+      <div class="flex items-center justify-center gap-8 flex-wrap">
+        <div class="text-center"><p class="tag text-neutral-400 mb-3">${involvesMe?(amBatting?'YOUR PICK':'YOUR PICK'):'BATTER'}</p>${numCard2(myPk,false,false)}</div>
+        <div style="font-family:Lexend;font-weight:900;font-size:24px;color:#6b7280">VS</div>
+        <div class="text-center"><p class="tag text-neutral-400 mb-3">${involvesMe?(amBatting?'BOWLER':'BATTER'):'BOWLER'}</p>${numCard2(oppPk,false,false)}</div>
+      </div>
+      <div class="text-center mt-4">
+        ${isOut?`<p class="text-5xl font-black" style="font-family:Lexend;color:#ef4444">OUT! 🎳</p><p class="text-neutral-400 text-sm mt-1">Same number — wicket falls!</p>`:
+        runs===6?`<p class="text-5xl font-black nt" style="font-family:Lexend;color:#00FF41">SIX! 🚀</p>`:
+        runs===4?`<p class="text-4xl font-black" style="font-family:Lexend;color:#3b82f6">FOUR! 🏏</p>`:
+        runs===0?`<p class="text-3xl font-black" style="font-family:Lexend;color:#9ca3af">DOT BALL</p>`:
+        `<p class="text-4xl font-black" style="font-family:Lexend;color:#dfe2eb">${runs} RUN${runs>1?'S':''}</p>`}
+      </div>`;
+  }
+
+  // Log
+  const logEl=$('m-log');
+  const log = match.log||[];
+  if(logEl) logEl.innerHTML=[...log].reverse().slice(0,8).map((l,i)=>{
+    const c=l.out?'#ef4444':l.r===6?'#00FF41':l.r===4?'#3b82f6':'#9ca3af';
+    return `<div class="p-2 rounded text-xs" style="background:rgba(255,255,255,${i===0?.06:.02});opacity:${1-i*.1}"><span class="font-bold" style="color:${c}">${l.out?'W':l.r}</span> <span class="text-neutral-400">Ov ${l.ov} · ${l.b} vs ${l.bwl} ${l.out?'= OUT':'= '+l.r+' run'+(l.r!==1?'s':'')}</span></div>`;
+  }).join('');
+}
+
+function numCard2(n,isBowler,isOut){
+  const c={0:'#ef4444',1:'#60a5fa',2:'#34d399',3:'#a78bfa',4:'#3b82f6',6:'#00FF41'}[n]||'#9ca3af';
+  return `<div class="w-20 h-20 rounded-2xl flex flex-col items-center justify-center gap-1" style="background:${c}18;border:3px solid ${c};box-shadow:0 0 15px ${c}44"><span class="text-3xl font-black" style="font-family:Lexend;color:${c}">${n===0?'OUT':n}</span></div>`;
+}
+
+async function submitPick(num){
+  const snap = await get(ref(db,`rooms/${ME.roomId}/match`));
+  const match = snap.val(); if(!match||match.phase!=='pick')return;
+  const isHome = ME.teamId===match.homeId;
+  const field = isHome?'homePick':'awayPick';
+  const otherField = isHome?'awayPick':'homePick';
+  await update(ref(db,`rooms/${ME.roomId}/match`),{[field]:num});
+
+  // Check if both picked
+  const updSnap = await get(ref(db,`rooms/${ME.roomId}/match`));
+  const updated = updSnap.val();
+  if(updated.homePick!=null&&updated.awayPick!=null){
+    // Both picked — reveal
+    await update(ref(db,`rooms/${ME.roomId}/match`),{phase:'revealed'});
+    // Host resolves after delay
+    if(ME.isHost){
+      setTimeout(()=>resolveBall(updated),2000);
+    }
+  }
+}
+
+async function resolveBall(match){
+  const inn = match.innings||0;
+  const hPick=match.homePick, aPick=match.awayPick;
+  const battingPick = inn===0?hPick:aPick;
+  const isOut = hPick===aPick;
+  const runs = isOut?0:battingPick;
+
+  const newScore=[...(match.score||[0,0])];
+  const newWkts=[...(match.wickets||[0,0])];
+  const newBalls=[...(match.balls||[0,0])];
+  let overBalls=[...(match.overBalls||[])];
+  const log=[...(match.log||[])];
+  const batters=JSON.parse(JSON.stringify(match.batters||[[],[]]));
+  let batsmanIdx=[...(match.batsmanIdx||[2,2])];
+  let strikerIdx=[...(match.strikerIdx||[0,0])];
+
+  overBalls.push(isOut?'W':String(runs));
+  newBalls[inn]++;
+
+  if(isOut){
+    newWkts[inn]++;
+    if(batters[inn]&&batters[inn][strikerIdx[inn]]){
+      const nextId=(inn===0?match.homeId:match.awayId);
+      const tSnap=await get(ref(db,`rooms/${ME.roomId}/teams/${nextId}`));
+      const tData=tSnap.val()||{};
+      const nextP=ALL_PLAYERS.find(p=>p.id===(tData.squad||[])[batsmanIdx[inn]]);
+      batters[inn][strikerIdx[inn]]={name:nextP?.n||`Batter ${batsmanIdx[inn]+1}`,r:0,b:0};
+      batsmanIdx[inn]++;
+    }
+  } else {
+    newScore[inn]+=runs;
+    if(batters[inn]&&batters[inn][strikerIdx[inn]]){
+      batters[inn][strikerIdx[inn]].r+=runs;
+      batters[inn][strikerIdx[inn]].b++;
+    }
+    if(runs%2===1) strikerIdx[inn]=1-strikerIdx[inn];
+  }
+
+  if(overBalls.length===6){
+    overBalls=[];
+    strikerIdx[inn]=1-strikerIdx[inn];
+  }
+
+  log.push({ov:fmtOv(newBalls[inn]),b:battingPick,bwl:inn===0?aPick:hPick,out:isOut,r:runs});
+
+  // Check innings/match end
+  let newPhase='pick';
+  let newInn=inn;
+  let target=match.target;
+  let winner=null;
+
+  if(newBalls[inn]>=120||newWkts[inn]>=10||(target!=null&&newScore[inn]>=target)||(target!=null&&newWkts[inn]>=10)){
+    if(inn===0){
+      newPhase='break';
+      newInn=1;
+      target=newScore[0]+1;
+    } else {
+      // Match done
+      const homeWin=(match.target!=null&&newScore[1]<match.target&&newWkts[1]>=10)||
+                    (newBalls[1]>=120&&(newScore[1]<(target||0)));
+      winner = newScore[1]>=(target||0)?match.awayId:match.homeId;
+      if(newScore[0]===newScore[1]&&newWkts[1]>=10) winner=match.homeId;
+      newPhase='done';
+    }
+  }
+
+  const upd = {
+    score:newScore,wickets:newWkts,balls:newBalls,
+    overBalls, log, batters, batsmanIdx, strikerIdx,
+    innings:newInn, target, phase:newPhase,
+    homePick:null, awayPick:null,
+    homeScore:`${match.score[0]}/${match.wickets[0]}`,
+    awayScore:`${newScore[1]}/${newWkts[1]}`
+  };
+  if(winner) upd.winner=winner;
+  if(winner){
+    const margin=winner===match.homeId?`${newScore[0]-newScore[1]} runs`:`${10-newWkts[1]} wickets`;
+    upd.margin=margin;
+    // Update team pts
+    await update(ref(db,`rooms/${ME.roomId}/teams/${winner}`),{pts:(parseInt((await get(ref(db,`rooms/${ME.roomId}/teams/${winner}/pts`))).val()||0))+2,w:1});
+  }
+  await update(ref(db,`rooms/${ME.roomId}/match`),upd);
+}
+
+async function readyForNextInnings(){
+  // Just update phase to 'pick' for second innings
+  await update(ref(db,`rooms/${ME.roomId}/match`),{phase:'pick'});
+}
+
+async function endMatch(){
+  if(!ME.isHost)return;
+  await update(ref(db,`rooms/${ME.roomId}/meta`),{phase:"lobby"});
+  await update(ref(db,`rooms/${ME.roomId}/match`),{phase:'done'});
+}
+
+function fmtOv(b){return `${Math.floor(b/6)}.${b%6}`}
+
+// ─── DOM READY ──────────────────────────────────────────
+window.createRoom=createRoom;
+window.joinRoomByCode=joinRoomByCode;
+window.startAuction=startAuction;
+window.pauseAuction=pauseAuction;
+window.endAuction=endAuction;
+window.placeBid=placeBid;
+window.customBidAmt=customBidAmt;
+window.sendChat=sendChat;
+window.createMatch=createMatch;
+window.submitPick=submitPick;
+window.endMatch=endMatch;
+window.readyForNextInnings=readyForNextInnings;
+
+// Auto-join from URL
+window.addEventListener('DOMContentLoaded',()=>{
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = params.get('room');
+  if(roomCode){
+    $('inp-room-code')?.setAttribute('value',roomCode);
+    $('tab-join')?.click();
+    toast(`Room code ${roomCode} loaded — enter your name to join!`,"info");
+  }
+});
+
+</script>
+
+
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" class="fixed bottom-6 left-1/2 glass2 rounded-xl px-5 py-3 flex items-center gap-3 pointer-events-none z-[999]" style="transform:translateX(-50%) translateY(20px);opacity:0;border:1px solid;min-width:280px;transition:all .3s ease">
+  <span class="ms" style="font-size:18px;color:#00FF41">info</span>
+  <p class="tm text-sm font-medium lex"></p>
+</div>
+
+<!-- ══════════════ SETUP SCREEN ══════════════════════════ -->
+<div id="screen-setup" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at 30% 40%,rgba(0,255,65,.06),transparent 60%)">
+  <!-- Header -->
+  <div class="text-center mb-10">
+    <h1 class="text-4xl font-black italic uppercase nt" style="font-family:Lexend;letter-spacing:-.02em">Bowl Your Rivals</h1>
+    <p class="text-neutral-400 mt-2">IPL Auction League · Real-time Multiplayer · Hand Cricket</p>
+  </div>
+
+  <!-- Firebase config check banner -->
+  <div id="config-warning" class="w-full max-w-2xl mb-6 p-4 rounded-xl" style="background:rgba(233,196,0,.1);border:2px solid rgba(233,196,0,.4)">
+    <p class="font-black text-gold lex mb-1">⚙️ FIREBASE SETUP REQUIRED</p>
+    <p class="text-sm text-neutral-300">Replace <code class="bg-black/30 px-1 rounded">YOUR_API_KEY</code> etc. in the &lt;script&gt; at the top of this file with your Firebase config.</p>
+    <p class="text-xs text-neutral-400 mt-2">Firebase Console → Project Settings → Your apps → Web app → Config object. Enable Realtime Database in Firebase console and set rules to allow read/write.</p>
+    <button onclick="document.getElementById('config-warning').style.display='none'" class="mt-3 bg px-4 py-1 rounded text-xs font-bold lex">I've done this ✓</button>
+  </div>
+
+  <div class="w-full max-w-2xl glass2 rounded-2xl overflow-hidden">
+    <!-- Tabs -->
+    <div class="flex border-b border-white/10">
+      <button id="tab-create" onclick="switchTab('create')" class="flex-1 py-4 font-black text-sm lex" style="background:rgba(0,255,65,.08);color:#00FF41;border-bottom:2px solid #00FF41">CREATE ROOM</button>
+      <button id="tab-join" onclick="switchTab('join')" class="flex-1 py-4 font-black text-sm lex text-neutral-400">JOIN ROOM</button>
+    </div>
+
+    <!-- Create -->
+    <div id="panel-create" class="p-8">
+      <div class="space-y-5">
+        <div>
+          <label class="tag text-neutral-400 block mb-2">Your Name</label>
+          <input id="inp-name-create" type="text" placeholder="e.g. Captain Clutch" class="w-full px-4 py-3 rounded-xl text-white text-sm" maxlength="20"/>
+        </div>
+        <div>
+          <label class="tag text-neutral-400 block mb-2">Choose Your IPL Franchise</label>
+          <select id="sel-team-create" class="w-full px-4 py-3 rounded-xl text-white text-sm">
+            <option value="MI">Mumbai Indians</option>
+            <option value="CSK">Chennai Super Kings</option>
+            <option value="RCB">Royal Challengers Bengaluru</option>
+            <option value="KKR">Kolkata Knight Riders</option>
+            <option value="DC">Delhi Capitals</option>
+            <option value="SRH">Sunrisers Hyderabad</option>
+            <option value="RR">Rajasthan Royals</option>
+            <option value="GT">Gujarat Titans</option>
+            <option value="LSG">Lucknow Super Giants</option>
+            <option value="PBKS">Punjab Kings</option>
+          </select>
+        </div>
+        <div class="p-4 rounded-xl text-sm text-neutral-400" style="background:rgba(0,255,65,.05);border:1px solid rgba(0,255,65,.15)">
+          <p class="font-bold text-neon mb-1 lex">HOW TO PLAY</p>
+          <ul class="space-y-1 text-xs">
+            <li>• Create a room → share the code with friends</li>
+            <li>• All 500 IPL players go through live auction</li>
+            <li>• Host can pause/end auction anytime</li>
+            <li>• Play Hand Cricket: pick same number = OUT</li>
+            <li>• Works across different devices in real time</li>
+          </ul>
+        </div>
+        <button onclick="createRoom()" class="bn w-full py-4 rounded-xl font-black text-lg ng">CREATE ROOM →</button>
+      </div>
+    </div>
+
+    <!-- Join -->
+    <div id="panel-join" class="p-8 hidden">
+      <div class="space-y-5">
+        <div>
+          <label class="tag text-neutral-400 block mb-2">Room Code</label>
+          <input id="inp-room-code" type="text" placeholder="e.g. AB12" maxlength="4" class="w-full px-4 py-3 rounded-xl text-white text-sm uppercase tracking-widest" style="font-family:Lexend;font-size:20px;letter-spacing:.2em"/>
+        </div>
+        <div>
+          <label class="tag text-neutral-400 block mb-2">Your Name</label>
+          <input id="inp-name-join" type="text" placeholder="e.g. SpinWizard99" class="w-full px-4 py-3 rounded-xl text-white text-sm" maxlength="20"/>
+        </div>
+        <div>
+          <label class="tag text-neutral-400 block mb-2">Choose Your IPL Franchise</label>
+          <select id="sel-team-join" class="w-full px-4 py-3 rounded-xl text-white text-sm">
+            <option value="MI">Mumbai Indians</option>
+            <option value="CSK">Chennai Super Kings</option>
+            <option value="RCB">Royal Challengers Bengaluru</option>
+            <option value="KKR">Kolkata Knight Riders</option>
+            <option value="DC">Delhi Capitals</option>
+            <option value="SRH">Sunrisers Hyderabad</option>
+            <option value="RR">Rajasthan Royals</option>
+            <option value="GT">Gujarat Titans</option>
+            <option value="LSG">Lucknow Super Giants</option>
+            <option value="PBKS">Punjab Kings</option>
+          </select>
+        </div>
+        <button onclick="joinRoomByCode()" class="bn w-full py-4 rounded-xl font-black text-lg ng">JOIN ROOM →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ ROOM SCREEN ═══════════════════════════ -->
+<div id="screen-room" class="hidden" style="min-height:100vh">
+  <!-- Topbar -->
+  <header class="fixed top-0 left-0 w-full z-50 h-14 flex items-center justify-between px-4 gap-4" style="background:rgba(8,12,18,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.08)">
+    <h1 class="font-black italic uppercase nt" style="font-family:Lexend;font-size:16px">Bowl Your Rivals</h1>
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 px-3 py-1 rounded-full" style="background:rgba(0,255,65,.1);border:1px solid rgba(0,255,65,.2)">
+        <span class="w-2 h-2 rounded-full pd" style="background:#00FF41"></span>
+        <span class="tag text-neon" id="room-code-display">----</span>
+        <span class="tag text-neutral-400" id="room-phase">LOBBY</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="bn px-3 py-1.5 rounded-lg text-xs host-only" onclick="startAuction()" style="font-family:Lexend;display:none">▶ START AUCTION</button>
+      <button class="bg px-3 py-1.5 rounded-lg text-xs" onclick="copyShareLink()" style="font-family:Lexend">🔗 SHARE</button>
+    </div>
+  </header>
+
+  <!-- Budget Ticker -->
+  <div class="overflow-hidden" style="margin-top:56px;border-bottom:1px solid rgba(255,255,255,.06);height:36px">
+    <div class="flex gap-3 ts2" id="ticker-scroll" style="width:max-content;height:36px;align-items:center"></div>
+  </div>
+
+  <!-- Main layout -->
+  <div class="flex flex-col lg:flex-row" style="min-height:calc(100vh - 92px)">
+
+    <!-- Left sidebar -->
+    <div class="w-full lg:w-72 flex-shrink-0 border-r border-white/8 flex flex-col" style="background:rgba(8,12,18,.6)">
+      <div class="p-4 border-b border-white/8">
+        <p class="tag text-neutral-500 mb-2">Players in Room</p>
+        <div class="space-y-2" id="members-list"></div>
+        <div class="mt-3 p-3 rounded-lg" style="background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)">
+          <p class="tag text-neutral-500 mb-1" style="font-size:9px">SHARE LINK</p>
+          <p class="text-xs text-neon break-all" id="share-link" style="font-family:Lexend"></p>
+        </div>
+      </div>
+
+      <!-- Host controls -->
+      <div class="p-4 border-b border-white/8 host-only" style="display:none">
+        <p class="tag text-neon mb-3">HOST CONTROLS</p>
+        <div class="space-y-2">
+          <button onclick="startAuction()" class="bn w-full py-3 rounded-xl font-bold text-sm lex ng">▶ START AUCTION</button>
+          <button id="btn-pause" onclick="pauseAuction()" class="bg w-full py-2 rounded-xl font-bold text-sm lex">⏸ PAUSE</button>
+          <button onclick="endAuction()" class="w-full py-2 rounded-xl font-bold text-sm lex" style="background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444;cursor:pointer">⏹ END AUCTION</button>
+          <!-- Match creation -->
+          <div class="mt-3 pt-3 border-t border-white/8">
+            <p class="tag text-neutral-500 mb-2">PLAY MATCH</p>
+            <select id="sel-match-home" class="w-full px-3 py-2 rounded-lg text-sm mb-2">
+              <option value="MI">MI (Home)</option><option value="CSK">CSK</option><option value="RCB">RCB</option>
+              <option value="KKR">KKR</option><option value="DC">DC</option><option value="SRH">SRH</option>
+              <option value="RR">RR</option><option value="GT">GT</option><option value="LSG">LSG</option><option value="PBKS">PBKS</option>
+            </select>
+            <select id="sel-match-away" class="w-full px-3 py-2 rounded-lg text-sm mb-2">
+              <option value="CSK">CSK (Away)</option><option value="MI">MI</option><option value="RCB">RCB</option>
+              <option value="KKR">KKR</option><option value="DC">DC</option><option value="SRH">SRH</option>
+              <option value="RR">RR</option><option value="GT">GT</option><option value="LSG">LSG</option><option value="PBKS">PBKS</option>
+            </select>
+            <button onclick="createMatch($('sel-match-home').value,$('sel-match-away').value)" class="bn w-full py-2 rounded-xl font-bold text-sm lex">🏏 START MATCH</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat -->
+      <div class="flex-1 flex flex-col p-4">
+        <p class="tag text-neutral-500 mb-2">Live Chat</p>
+        <div class="flex-1 overflow-y-auto space-y-1 mb-3" style="max-height:300px" id="chat-feed"></div>
+        <div class="flex gap-2">
+          <input id="inp-chat" type="text" placeholder="Message..." class="flex-1 px-3 py-2 rounded-lg text-sm" onkeydown="if(event.key==='Enter')sendChat()"/>
+          <button onclick="sendChat()" class="bn px-3 py-2 rounded-lg text-sm">→</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content area -->
+    <div class="flex-1 overflow-y-auto">
+
+      <!-- AUCTION PANEL -->
+      <div id="auction-panel" class="hidden p-4 lg:p-6">
+        <div id="auc-done-msg" class="hidden mb-6 p-6 text-center rounded-2xl" style="background:rgba(0,255,65,.08);border:2px solid rgba(0,255,65,.3)">
+          <p class="text-3xl font-black text-white lex">🏏 Auction Complete!</p>
+          <p class="text-neutral-400 mt-2">All players have been auctioned. Host can now start matches!</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Player Card -->
+          <div class="lg:col-span-1">
+            <div class="rounded-2xl overflow-hidden relative" style="aspect-ratio:3/4;background:#111418;border:2px solid rgba(255,255,255,.1);max-width:280px;margin:0 auto">
+              <div class="absolute -top-10 -left-10 w-48 h-48 rounded-full" style="background:rgba(0,255,65,.07);filter:blur(40px)"></div>
+              <div class="absolute top-3 left-3 z-10"><span id="auc-role-badge" class="tag px-2 py-1 rounded-lg" style="font-size:9px;border:1px solid"></span></div>
+              <div class="absolute top-3 right-3 z-10" id="auc-prev-team"></div>
+              <div class="flex items-center justify-center" style="height:55%"><span id="auc-player-icon" style="font-size:80px;filter:drop-shadow(0 0 20px rgba(0,255,65,.3))"></span></div>
+              <div class="absolute inset-0" style="background:linear-gradient(to top, #0a0e14 38%, transparent 70%)"></div>
+              <div class="absolute bottom-0 left-0 w-full p-5 space-y-3">
+                <div>
+                  <p class="tag text-neutral-500 text-xs" id="auc-player-nat"></p>
+                  <h2 class="font-black text-white uppercase italic" style="font-family:Lexend;font-size:clamp(14px,3vw,22px);line-height:1.1" id="auc-player-name">Loading...</h2>
+                  <p class="tag text-neutral-400 text-xs" id="auc-player-role"></p>
+                </div>
+                <div class="grid grid-cols-3 gap-2 py-2" style="border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1)">
+                  <div class="text-center"><p class="tag text-neutral-500" style="font-size:8px">BAT</p><p class="font-black text-neon text-sm lex" id="auc-player-bat">—</p></div>
+                  <div class="text-center"><p class="tag text-neutral-500" style="font-size:8px">BOWL</p><p class="font-black text-neon text-sm lex" id="auc-player-bowl">—</p></div>
+                  <div class="text-center"><p class="tag text-neutral-500" style="font-size:8px">FLD</p><p class="font-black text-neon text-sm lex" id="auc-player-field">—</p></div>
+                </div>
+                <div class="flex justify-between text-xs">
+                  <div><p class="tag text-neutral-500" style="font-size:8px">BASE</p><p class="font-black text-white lex" id="auc-player-base"></p></div>
+                  <div class="text-right"><p class="tag text-neutral-500" style="font-size:8px">PLAYER</p><p class="font-black text-white lex" id="auc-player-idx"></p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bid Controls -->
+          <div class="lg:col-span-1 flex flex-col gap-4">
+            <!-- Current bid -->
+            <div class="glass2 rounded-xl p-5 text-center relative overflow-hidden">
+              <div class="absolute top-0 left-0 h-1 w-full" style="background:rgba(255,255,255,.06)">
+                <div id="auc-timer-bar" class="h-full" style="background:linear-gradient(90deg,#00cc34,#00FF41);transition:width .5s;width:100%"></div>
+              </div>
+              <p class="tag text-neutral-500 mb-1 mt-2" style="font-size:9px">TIMER</p>
+              <p class="font-black text-white lex mb-3" style="font-size:48px;line-height:1" id="auc-timer">30</p>
+              <div style="background:rgba(0,255,65,.06);border:1px solid rgba(0,255,65,.2)" class="p-3 rounded-xl">
+                <p class="tag text-neon mb-1" style="font-size:9px">CURRENT BID</p>
+                <p class="font-black text-neon lex text-2xl" id="auc-current-bid">—</p>
+                <p class="text-xs text-neutral-400 mt-1">by <span class="text-white font-bold" id="auc-leading">Opening</span></p>
+              </div>
+            </div>
+            <!-- Bid buttons -->
+            <button onclick="placeBid(.25)" class="bn py-4 rounded-xl font-black text-lg ng lex">+ ₹0.25 Cr</button>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="placeBid(.5)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹0.5</button>
+              <button onclick="placeBid(1)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹1Cr</button>
+              <button onclick="placeBid(2)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹2Cr</button>
+              <button onclick="placeBid(5)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹5Cr</button>
+              <button onclick="placeBid(10)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹10Cr</button>
+              <button onclick="placeBid(20)" class="bg py-3 rounded-xl font-black lex" style="border-color:rgba(0,255,65,.2)">+₹20Cr</button>
+            </div>
+            <div class="flex gap-2">
+              <input type="number" id="inp-custom-bid" placeholder="Custom Cr" class="flex-1 px-3 py-3 rounded-xl text-white text-sm"/>
+              <button onclick="customBidAmt()" class="bn px-4 py-3 rounded-xl font-bold lex">BID</button>
+            </div>
+            <!-- My budget -->
+            <div class="glass2 rounded-xl p-4">
+              <p class="tag text-neutral-500 mb-1" style="font-size:9px">MY PURSE</p>
+              <p class="font-black text-neon lex text-xl" id="auc-my-budget">₹120Cr</p>
+              <p class="tag text-neutral-500 mt-1">Squad: <span class="text-white" id="auc-my-squad">0/25</span></p>
+            </div>
+          </div>
+
+          <!-- Bid feed -->
+          <div class="lg:col-span-1">
+            <div class="glass2 rounded-xl p-4 h-full" style="max-height:500px;overflow:hidden">
+              <p class="tag text-neutral-500 mb-3">BID FEED</p>
+              <div class="space-y-2" id="auc-bid-feed"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATCH PANEL -->
+      <div id="match-panel" class="hidden p-4 lg:p-6">
+        <div id="m-score-hud" class="mb-4"></div>
+        <!-- Over balls -->
+        <div class="flex gap-2 items-center mb-4" id="m-over-balls"></div>
+
+        <!-- Pick area -->
+        <div id="m-pick-area" class="mb-4">
+          <div id="m-pick-instr" class="mb-3"></div>
+          <div id="m-num-picker" class="grid grid-cols-3 gap-3 max-w-xs mx-auto"></div>
+          <p class="tag text-neutral-600 text-center mt-3" style="font-size:9px">BOTH PLAYERS PICK SIMULTANEOUSLY · SAME NUMBER = OUT!</p>
+        </div>
+
+        <!-- Reveal area -->
+        <div id="m-reveal-area" class="hidden mb-4 glass2 rounded-2xl p-6">
+          <p class="tag text-neutral-400 text-center mb-4">PICKS REVEALED</p>
+          <div id="m-reveal-content"></div>
+        </div>
+
+        <!-- Done area -->
+        <div id="m-done-area" class="hidden mb-4">
+          <div id="m-done-msg"></div>
+          <button onclick="endMatch()" class="bn w-full mt-4 py-3 rounded-xl font-bold lex host-only" style="display:none">BACK TO LOBBY</button>
+        </div>
+
+        <!-- Log -->
+        <div class="glass2 rounded-xl p-4">
+          <p class="tag text-neutral-500 mb-2">BALL BY BALL</p>
+          <div class="space-y-1" id="m-log"></div>
+        </div>
+      </div>
+
+      <!-- LOBBY WELCOME -->
+      <div class="p-6 text-center py-16" id="lobby-welcome">
+        <div class="text-5xl mb-4">🏏</div>
+        <h2 class="font-black text-2xl text-white lex mb-2">Waiting in Lobby</h2>
+        <p class="text-neutral-400 mb-6">Share the room code with your friends. Host starts the auction when everyone is ready.</p>
+        <div class="glass2 rounded-xl p-5 max-w-md mx-auto text-left">
+          <p class="tag text-neon mb-3">HOW HAND CRICKET WORKS</p>
+          <ul class="text-sm text-neutral-300 space-y-2">
+            <li>🏏 Both batter and bowler pick a number: <strong class="text-white">0, 1, 2, 3, 4,</strong> or <strong class="text-white">6</strong></li>
+            <li>⚡ If both pick the <strong class="text-neon">SAME NUMBER</strong> → BATTER IS OUT!</li>
+            <li>✅ Otherwise → batter scores that many runs</li>
+            <li>🎯 Each pick happens simultaneously on your own device</li>
+            <li>⏱️ 20 overs each side (120 balls max)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Simple tab switching
+function switchTab(tab){
+  document.getElementById('panel-create').classList.toggle('hidden', tab!=='create');
+  document.getElementById('panel-join').classList.toggle('hidden', tab!=='join');
+  document.getElementById('tab-create').style.cssText = tab==='create'?'flex:1;padding:16px;font-weight:900;font-size:14px;font-family:Lexend;background:rgba(0,255,65,.08);color:#00FF41;border-bottom:2px solid #00FF41':'flex:1;padding:16px;font-weight:900;font-size:14px;font-family:Lexend;background:transparent;color:#9ca3af;border-bottom:1px solid rgba(255,255,255,.1)';
+  document.getElementById('tab-join').style.cssText = tab==='join'?'flex:1;padding:16px;font-weight:900;font-size:14px;font-family:Lexend;background:rgba(0,255,65,.08);color:#00FF41;border-bottom:2px solid #00FF41':'flex:1;padding:16px;font-weight:900;font-size:14px;font-family:Lexend;background:transparent;color:#9ca3af;border-bottom:1px solid rgba(255,255,255,.1)';
+}
+function copyShareLink(){
+  const link = document.getElementById('share-link')?.textContent;
+  if(link) navigator.clipboard.writeText(link).then(()=>toast('Link copied!','success'));
+}
+// Make $ available globally for onclick
+window.$=id=>document.getElementById(id);
+window.fmtOv=(b)=>`${Math.floor(b/6)}.${b%6}`;
+</script>
+
+<!-- ══════════════ SETUP INSTRUCTIONS FOOTER ═════════════ -->
+<div style="position:fixed;bottom:0;left:0;right:0;background:rgba(8,12,18,.98);border-top:1px solid rgba(233,196,0,.3);padding:10px 20px;display:flex;align-items:center;gap:12px;z-index:100" id="setup-footer">
+  <span style="color:#e9c400;font-size:18px">📋</span>
+  <p style="font-size:12px;color:#9ca3af;font-family:'Be Vietnam Pro',sans-serif"><strong style="color:#e9c400;font-family:Lexend">FIREBASE SETUP:</strong> Open this file → Find <code style="background:rgba(255,255,255,.1);padding:1px 4px;border-radius:3px">FIREBASE_CONFIG</code> → Replace with your config from Firebase Console → Enable Realtime Database → Set rules to <code style="background:rgba(255,255,255,.1);padding:1px 4px;border-radius:3px">allow read, write: if true;</code></p>
+  <button onclick="document.getElementById('setup-footer').style.display='none'" style="margin-left:auto;background:transparent;border:1px solid rgba(255,255,255,.2);color:#9ca3af;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-family:Lexend">✕ HIDE</button>
+</div>
+
+</body>
+</html>
